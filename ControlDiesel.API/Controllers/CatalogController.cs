@@ -58,8 +58,7 @@ namespace ControlDiesel.API.Controllers
                 list.Add(item);
             });
 
-            return Ok(list);
-
+            return Ok(new { operators, machines = list});
         }
     }
 }
