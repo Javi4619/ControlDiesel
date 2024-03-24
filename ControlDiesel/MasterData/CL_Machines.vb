@@ -1,0 +1,193 @@
+﻿Imports System.Data.Common
+Imports System.Data.SqlClient
+
+Public Class CL_Machines
+    Public DB_Connection As SqlConnection
+    Public DB_Command As SqlCommand
+    Public DB_Reader As SqlDataReader
+
+    Dim _MACHID As Object
+    Dim _MACHNAME As Object
+    Dim _TYPEID As Object
+    Dim _CONTID As Object
+    Dim _COUNTER As Object
+    Dim _LASTOPER As Object
+
+    Public Property MACHID As Object
+        Get
+            Return _MACHID
+        End Get
+        Set(value As Object)
+            _MACHID = value
+        End Set
+    End Property
+
+    Public Property MACHNAME As Object
+        Get
+            Return _MACHNAME
+        End Get
+        Set(value As Object)
+            _MACHNAME = value
+        End Set
+    End Property
+
+    Public Property TYPEID As Object
+        Get
+            Return _TYPEID
+        End Get
+        Set(value As Object)
+            _TYPEID = value
+        End Set
+    End Property
+
+    Public Property CONTID As Object
+        Get
+            Return _CONTID
+        End Get
+        Set(value As Object)
+            _CONTID = value
+        End Set
+    End Property
+
+    Public Property COUNTER As Object
+        Get
+            Return _COUNTER
+        End Get
+        Set(value As Object)
+            _COUNTER = value
+        End Set
+    End Property
+
+    Public Property LASTOPER As Object
+        Get
+            Return _LASTOPER
+        End Get
+        Set(value As Object)
+            _LASTOPER = value
+        End Set
+    End Property
+
+    Sub New()
+        DB_Connection = New SqlConnection(My.Settings.ConnectionString)
+    End Sub
+
+    Public Function GetListOfMachines() As DataTable
+
+        Try
+            DB_Command = New SqlCommand With {
+            .CommandText = "SEL_GETALLMACHINESLIST",
+            .CommandType = CommandType.StoredProcedure
+            }
+
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            'DB_Command.Parameters.AddWithValue("", )
+            DB_Reader = DB_Command.ExecuteReader()
+
+            Dim QueryTable As New DataTable
+            QueryTable.Load(DB_Reader)
+            DB_Reader.Close()
+            DB_Connection.Close()
+
+            Return QueryTable
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " GetListOfMachines()")
+        End Try
+
+    End Function
+
+    Public Function GetMachineDetails() As DataTable
+
+        Try
+            DB_Command = New SqlCommand With {
+            .CommandText = "SEL_GETMACHINEDETAILS",
+            .CommandType = CommandType.StoredProcedure
+            }
+
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            DB_Command.Parameters.AddWithValue("MACHID", _MACHID)
+            DB_Reader = DB_Command.ExecuteReader()
+
+            Dim QueryTable As New DataTable
+            QueryTable.Load(DB_Reader)
+            DB_Reader.Close()
+            DB_Connection.Close()
+
+            Return QueryTable
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " GetMachineDetails()")
+        End Try
+
+    End Function
+
+    Public Function GetMachineDetailsByName() As DataTable
+
+        Try
+            DB_Command = New SqlCommand With {
+            .CommandText = "SEL_GETMACHINEDETAILSBYNAME",
+            .CommandType = CommandType.StoredProcedure
+            }
+
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            DB_Command.Parameters.AddWithValue("MACHNAME", _MACHNAME)
+            DB_Reader = DB_Command.ExecuteReader()
+
+            Dim QueryTable As New DataTable
+            QueryTable.Load(DB_Reader)
+            DB_Reader.Close()
+            DB_Connection.Close()
+
+            Return QueryTable
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " GetMachineDetailsByName()")
+        End Try
+
+    End Function
+
+    Public Function UpdateMachineCounter() As Boolean
+        Try
+            DB_Command = New SqlCommand With {
+                .CommandText = "UPD_UPDATEMACHINECOUNTER",
+                .CommandType = CommandType.StoredProcedure
+            }
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            DB_Command.Parameters.AddWithValue("MACHID", _MACHID)
+            DB_Command.Parameters.AddWithValue("COUNTER", _COUNTER)
+            DB_Command.ExecuteNonQuery()
+
+            DB_Connection.Close()
+            Return True
+
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineCounter()")
+        End Try
+    End Function
+
+    Public Function UpdateMachineOperator() As Boolean
+        Try
+            DB_Command = New SqlCommand With {
+                .CommandText = "UPD_UPDATEMACHINEOPERATOR",
+                .CommandType = CommandType.StoredProcedure
+            }
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            DB_Command.Parameters.AddWithValue("MACHID", _MACHID)
+            DB_Command.Parameters.AddWithValue("LASTOPER", _LASTOPER)
+            DB_Command.ExecuteNonQuery()
+
+            DB_Connection.Close()
+            Return True
+
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineOperator()")
+        End Try
+    End Function
+End Class

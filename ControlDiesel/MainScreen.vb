@@ -1,0 +1,38 @@
+﻿Public Class MainScreen
+
+
+    Private Sub RegistroDeConsumoToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles RegistroDeConsumoToolStripMenuItem.Click
+        Dim OP_CaptureRecords = New OP_CaptureRecords
+        If Not TheFormIsAlreadyLoaded(OP_CaptureRecords.Name) Then
+            OP_CaptureRecords.MdiParent = Me
+            OP_CaptureRecords.Show()
+        End If
+
+    End Sub
+
+    Private Sub RegistroDePipaToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles RegistroDePipaToolStripMenuItem.Click
+        Dim OP_TankRegistration = New OP_TankRegistration
+        If Not TheFormIsAlreadyLoaded(OP_TankRegistration.Name) Then
+            OP_TankRegistration.MdiParent = Me
+            OP_TankRegistration.Show()
+        End If
+    End Sub
+
+    Private Function TheFormIsAlreadyLoaded(ByVal pFormName As String) As Boolean
+
+        TheFormIsAlreadyLoaded = False
+
+        'If FirstName Is Nothing And pFormName IsNot "LoginScreen" Then
+        '    TheFormIsAlreadyLoaded = True
+        '    Exit Function
+        'End If
+
+        For Each frm As Form In Application.OpenForms
+            If frm.Name.Equals(pFormName) Then
+                TheFormIsAlreadyLoaded = True
+                Exit Function
+            End If
+        Next
+
+    End Function
+End Class
