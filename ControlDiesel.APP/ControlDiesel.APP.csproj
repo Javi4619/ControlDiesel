@@ -23,7 +23,7 @@
 		<ApplicationTitle>ControlDiesel.APP</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.controldiesel.app</ApplicationId>
+		<ApplicationId>com.companyname.controldiesel</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>

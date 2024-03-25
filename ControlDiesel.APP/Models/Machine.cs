@@ -18,5 +18,6 @@ namespace ControlDiesel.APP.Models
         public string LastOperatorName { get; set; }
         public int? ContId { get; set; }
         public string ContName { get; set; }
+        public OpRecordsOfLoad LastRegister { get; set; }
     }
 }

@@ -39,6 +39,8 @@ namespace ControlDiesel.API.Controllers
             var machines = await _context.MdMachines
                 .AsNoTracking()
                 .ToListAsync();
+
+            var operations = await _context.OpRecordsOfLoads.AsNoTracking().OrderByDescending(o => o.Recdate).ToListAsync();
            
             machines.ForEach(f =>
             {
@@ -55,6 +57,7 @@ namespace ControlDiesel.API.Controllers
                 item.LastOperatorName = operators.Where(w=>w.Id == item.LastOperatorId).Select(s=>s.Name.Trim()).FirstOrDefault();
                 item.TypeName = machineTypes.Where(w=>w.Typeid == item.TypeId).Select(s=>s.Typename.Trim()).FirstOrDefault();
                 item.ContName = machineControlType.Where(w=>w.Contid == item.ContId).Select(s=>s.Conname.Trim()).FirstOrDefault();
+                item.LastRegister = operations.Where(w => w.Machid == item.Id).FirstOrDefault();
                 list.Add(item);
             });
 

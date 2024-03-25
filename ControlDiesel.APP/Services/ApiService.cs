@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ControlDiesel.APP.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http.Headers;
@@ -12,25 +13,25 @@ namespace ControlDiesel.APP.Services
     {
         HttpClient httpClient;
         HttpClientHandler clientHandler = new HttpClientHandler();
-        string URL = "https://suindi-qa.com/";
+        string URL = "https://3686-2605-59c8-71bf-e310-3d80-46d6-53a7-e5b3.ngrok-free.app/";
 
         public ApiService()
         {
             clientHandler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => { return true; };
         }
 
-        public async Task<UserResponse> GetUserDataAsync()
+        public async Task<CatalogsResponse> GetCatalogs()
         {
             httpClient = new HttpClient(clientHandler);
             httpClient.Timeout = TimeSpan.FromMinutes(2);
             //httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SettingsApp.Token);
-            UserResponse data = new UserResponse();
-            var url = $"{URL}api/getMyUser?id_corp=1";
+            CatalogsResponse data = new CatalogsResponse();
+            var url = $"{URL}api/Catalog";
             var response = await httpClient.GetAsync(url);
             var result = await response.Content.ReadAsStringAsync();
             if (response.IsSuccessStatusCode)
             {
-                data = await response.Content.ReadFromJsonAsync<UserResponse>();
+                data = await response.Content.ReadFromJsonAsync<CatalogsResponse>();
             }
             return data;
         }

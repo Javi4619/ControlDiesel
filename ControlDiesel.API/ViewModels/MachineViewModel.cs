@@ -1,4 +1,6 @@
-﻿namespace ControlDiesel.API.ViewModels
+﻿using ControlDiesel.API.Models;
+
+namespace ControlDiesel.API.ViewModels
 {
     public class MachineViewModel
     {
@@ -12,5 +14,6 @@
         public string LastOperatorName { get; set; }
         public int? ContId { get; set; }
         public string ContName { get; set; }
+        public OpRecordsOfLoad LastRegister { get; set; }
     }
 }
