@@ -13,7 +13,7 @@ namespace ControlDiesel.APP.Services
     {
         HttpClient httpClient;
         HttpClientHandler clientHandler = new HttpClientHandler();
-        string URL = "https://3686-2605-59c8-71bf-e310-3d80-46d6-53a7-e5b3.ngrok-free.app/";
+        string URL = "https://controldiesel.azurewebsites.net/";
 
         public ApiService()
         {
@@ -28,6 +28,22 @@ namespace ControlDiesel.APP.Services
             CatalogsResponse data = new CatalogsResponse();
             var url = $"{URL}api/Catalog";
             var response = await httpClient.GetAsync(url);
+            var result = await response.Content.ReadAsStringAsync();
+            if (response.IsSuccessStatusCode)
+            {
+                data = await response.Content.ReadFromJsonAsync<CatalogsResponse>();
+            }
+            return data;
+        }
+
+        public async Task<CatalogsResponse> PostOperation(OperationRequest request)
+        {
+            httpClient = new HttpClient(clientHandler);
+            httpClient.Timeout = TimeSpan.FromMinutes(2);
+            //httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SettingsApp.Token);
+            CatalogsResponse data = new CatalogsResponse();
+            var url = $"{URL}api/Operation";
+            var response = await httpClient.PostAsJsonAsync(url, request);
             var result = await response.Content.ReadAsStringAsync();
             if (response.IsSuccessStatusCode)
             {
