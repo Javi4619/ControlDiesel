@@ -28,6 +28,9 @@ namespace ControlDiesel.APP.ViewModels
         private ObservableCollection<Machine> machines;
 
         [ObservableProperty]
+        private TankInformation tankInformation;
+
+        [ObservableProperty]
         private Operator selectedOperator;
 
         [ObservableProperty]
@@ -69,9 +72,25 @@ namespace ControlDiesel.APP.ViewModels
         [ObservableProperty]
         private bool hasErrorCurrentTankLiters;
 
+        [ObservableProperty]
+        private bool isEnabled;
+
+        [ObservableProperty]
+        private bool isReadOnly;
+
+        [ObservableProperty]
+        private bool isEnableCurrentMeasure;
+
         partial void OnSelectedMachineChanged(Machine value)
         {
             ShowFields = value != null;
+            CurrentMeasure = null;
+            IsReadOnly = string.IsNullOrEmpty(value?.CounterX);
+            if (IsReadOnly)
+            {
+                CurrentMeasure = 0;
+            }
+            IsEnableCurrentMeasure = !IsReadOnly;
         }
 
         public ICommand SaveRegisterCommand { get; }
@@ -82,6 +101,7 @@ namespace ControlDiesel.APP.ViewModels
             _apiService = apiService;
             IsBusy = true;
             SaveRegisterCommand = new Command(async () => await PostData());
+            IsEnabled = false;
         }
 
         public override void OnNavigatedTo(INavigationParameters parameters)
@@ -103,6 +123,16 @@ namespace ControlDiesel.APP.ViewModels
                 {
                     Operators = new ObservableCollection<Operator>(result.Operators);
                     Machines = new ObservableCollection<Machine>(result.Machines);
+                    TankInformation = result.TankInformation;
+                    if(TankInformation == null || TankInformation.Tankbala == 0)
+                    {
+                        IsEnabled = false;
+                        await ShowSnackBarMessage("No hay información de recargas por lo cual no se puede registrar consumos.", true, 20);
+                    }
+                    else
+                    {
+                        IsEnabled = true;
+                    }
                 }
             }
             catch (Exception ex)
@@ -118,7 +148,7 @@ namespace ControlDiesel.APP.ViewModels
             HasErrorOperator = SelectedOperator == null;
             HasErrorMachine = SelectedMachine == null;
             HasErrorLiters = LoadLiters == null;
-            HasErrorCurrentTankLiters = CurrentTankLiters == null;
+            //HasErrorCurrentTankLiters = CurrentTankLiters == null;
             HasErrorCounterLiters = CounterLiters == null;
             HasErrorCurrentMeasure = CurrentMeasure == null;
 
@@ -144,7 +174,7 @@ namespace ControlDiesel.APP.ViewModels
                     CountLiters = CounterLiters.Value,
                     CurrentCount = CurrentMeasure.Value,
                     Date = DateTime.Now.ToLocalTime(),
-                    AfterCount = CurrentTankLiters.Value,
+                    AfterCount =  TankInformation.Tankbala.Value,
                 };
                 var result = await _apiService.PostOperation(request);
                 await ShowSnackBarMessage("Se ha guardado correctamente");
@@ -154,6 +184,7 @@ namespace ControlDiesel.APP.ViewModels
                 LoadLiters = null;
                 CurrentTankLiters = null;
                 CounterLiters = null;
+                LoadData();
             }
             catch (Exception ex)
             {
@@ -165,7 +196,7 @@ namespace ControlDiesel.APP.ViewModels
         }
 
 
-        async Task ShowSnackBarMessage(string message, bool isError = false)
+        async Task ShowSnackBarMessage(string message, bool isError = false, int timeSeconds = 5)
         {
             var stylesColors = Application.Current.Resources.MergedDictionaries.First();
             CancellationTokenSource cancellationTokenSource = new CancellationTokenSource();
@@ -182,7 +213,7 @@ namespace ControlDiesel.APP.ViewModels
             string text = message;
             string actionButtonText = "X";
             Action action = () => Debug.WriteLine("Close snackbar");
-            TimeSpan duration = TimeSpan.FromSeconds(5);
+            TimeSpan duration = TimeSpan.FromSeconds(timeSeconds);
 
             var snackbar = Snackbar.Make(text, action, actionButtonText, duration, snackbarOptions);
 

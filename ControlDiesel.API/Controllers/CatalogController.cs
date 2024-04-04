@@ -23,6 +23,8 @@ namespace ControlDiesel.API.Controllers
         {
             List<MachineViewModel> list = new List<MachineViewModel>();
 
+            var lastLoadTank = await _context.OpTankInformations.AsNoTracking().OrderByDescending(o=>o.Tankid).FirstOrDefaultAsync();
+
             var operators = await _context.MdOperators
                 .AsNoTracking()
                 .Select(s=>new OperatorViewModel { Id= s.Operid, Name = $"{s.Opername.Trim()} {s.Oplastna.Trim()} {s.Opselast.Trim()}"})
@@ -40,7 +42,7 @@ namespace ControlDiesel.API.Controllers
                 .AsNoTracking()
                 .ToListAsync();
 
-            var operations = await _context.OpRecordsOfLoads.AsNoTracking().OrderByDescending(o => o.Recdate).ToListAsync();
+            var operations = await _context.OpRecordsOfLoads.AsNoTracking().OrderByDescending(o => o.Recdate).FirstOrDefaultAsync();
            
             machines.ForEach(f =>
             {
@@ -57,11 +59,11 @@ namespace ControlDiesel.API.Controllers
                 item.LastOperatorName = operators.Where(w=>w.Id == item.LastOperatorId).Select(s=>s.Name.Trim()).FirstOrDefault();
                 item.TypeName = machineTypes.Where(w=>w.Typeid == item.TypeId).Select(s=>s.Typename.Trim()).FirstOrDefault();
                 item.ContName = machineControlType.Where(w=>w.Contid == item.ContId).Select(s=>s.Conname.Trim()).FirstOrDefault();
-                item.LastRegister = operations.Where(w => w.Machid == item.Id).FirstOrDefault();
+                item.LastRegister = operations;
                 list.Add(item);
             });
 
-            return Ok(new { operators, machines = list});
+            return Ok(new { operators, machines = list, tankInformation = lastLoadTank });
         }
     }
 }

@@ -23,40 +23,72 @@ namespace ControlDiesel.API.Controllers
         [HttpPost]
         public async Task<IActionResult> PostData(OperationViewModel data)
         {
-            var operations = await _context.OpRecordsOfLoads.AsNoTracking().OrderByDescending(o => o.Recid).ToListAsync();
-            var lastRegister = operations.Where(w => w.Machid == data.Machid).FirstOrDefault();
-            int pk = 0;
-            pk = operations.Count > 0 ? operations.First().Recid + 1 : 1;
-
-            var item = new OpRecordsOfLoad
+            using var transaction = _context.Database.BeginTransaction();
+            try
             {
-                Recid = pk,
-                Recdate = data.Date,
-                Typeid = data.Typeid,
-                Typename = data.TypeName,
-                Operid = data.OperatorId,
-                Opername = data.OperatorName,
-                Machid = data.Machid,
-                Machname = data.Machname,
-                Recload = data.Liters,
-                Reccoold = lastRegister != null? lastRegister.Reccount : 0,
-                Reccount = data.CurrentCount,
-                Recuom = data.MeasureUnit,
-                Reccolit = data.CountLiters,
-                Reccheck = data.CountLiters,
-                Tankstol = data.AfterCount,
-            };
+                var operations = await _context.OpRecordsOfLoads.AsNoTracking().OrderByDescending(o => o.Recid).ToListAsync();
+                var tankInformation = await _context.OpTankInformations.AsNoTracking().OrderByDescending(o => o.Tankid).FirstOrDefaultAsync();
+                var machine = await _context.MdMachines.Where(f => f.Machid == data.Machid).FirstOrDefaultAsync();
 
-            item.Reccolol = item.Reccolit - item.Recload;
-            item.Reccount = item.Reccoold + item.Recload;
-            item.Recdiffe = item.Reccheck - item.Reccolit;
-            item.Recperf = (item.Reccount - item.Reccoold) / item.Recload;
-            item.Tankstat = item.Tankstol - item.Recload;
+                if (tankInformation == null)
+                    return BadRequest("No existe información de carga");
 
-            var add = _context.OpRecordsOfLoads.Add(item);
-            await _context.SaveChangesAsync();
+                if (machine == null)
+                {
+                    return BadRequest("La maquinaria seleccionada no existe");
+                }
 
-            return CreatedAtAction(nameof(PostData), new { id = item.Recid }, item);
+                var lastRegister = operations.FirstOrDefault();
+                int pk = 0;
+                pk = operations.Count > 0 ? operations.First().Recid + 1 : 1;
+
+                var item = new OpRecordsOfLoad
+                {
+                    Recid = pk,
+                    Recdate = data.Date,
+                    Typeid = data.Typeid,
+                    Typename = data.TypeName,
+                    Operid = data.OperatorId,
+                    Opername = data.OperatorName,
+                    Machid = data.Machid,
+                    Machname = data.Machname,
+                    Recload = data.Liters,
+                    Reccoold = machine.Counter,
+                    Reccount = data.CurrentCount,
+                    Recuom = data.MeasureUnit,
+                    Reccolit = data.CountLiters,
+                    Reccheck = data.CountLiters,
+                    Tankstol = tankInformation.Tankbala.Value,
+                };
+
+                item.Reccolol = item.Reccolit - item.Recload;
+                item.Recdiffe = item.Reccheck - item.Reccolit;
+                item.Recperf = item.Recload / (item.Reccount - item.Reccoold);
+                item.Tankstat = item.Tankstol - item.Recload;
+
+                var add = _context.OpRecordsOfLoads.Add(item);
+
+                //Actualizamos los datos de la maquinaria
+                machine.Lastoper = item.Operid;
+                machine.Counter = machine.Counter + data.CurrentCount;
+                _context.MdMachines.Update(machine);
+
+                //Actualizamos la información vigente en tanque
+                tankInformation.Tankbala = tankInformation.Tankbala.Value - item.Recload.Value;
+                _context.OpTankInformations.Update(tankInformation);
+
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return CreatedAtAction(nameof(PostData), new { id = item.Recid }, item);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return BadRequest(ex);
+            }
         }
     }
 }

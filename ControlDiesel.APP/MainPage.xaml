@@ -28,7 +28,7 @@
                 </inputLayout:SfTextInputLayout>
 
                 <Frame Padding="15" IsVisible="{Binding }" BackgroundColor="{StaticResource Secondary}">
-                    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                         <Label Text="Último registro" TextColor="Black" FontAttributes="Bold" FontSize="16" />
                         <Label Grid.Row="1" TextColor="Black">
                             <Label.FormattedText>
@@ -49,6 +49,14 @@
                         <Label Grid.Row="3" TextColor="Black">
                             <Label.FormattedText>
                                 <FormattedString>
+                                    <Span Text="Litros restantes en pipa: " TextColor="Black"/>
+                                    <Span Text="{Binding TankInformation.Tankbala, StringFormat='{0:N2}' }" TextColor="Black"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label Grid.Row="4" TextColor="Black">
+                            <Label.FormattedText>
+                                <FormattedString>
                                     <Span Text="{Binding SelectedMachine.ContName}" TextColor="Black"/>
                                     <Span Text=": " TextColor="Black"/>
                                     <Span Text="{Binding SelectedMachine.Counter, StringFormat='{0:N2}' }" TextColor="Black"/>
@@ -61,8 +69,8 @@
                 <Label Text="Captura de información" TextColor="Black" FontAttributes="Bold" FontSize="17" />
                 <BoxView HeightRequest="1" HorizontalOptions="Fill" BackgroundColor="{StaticResource Gray100}" />
 
-                <inputLayout:SfTextInputLayout Hint="{Binding SelectedMachine.ContName}" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentMeasure}" ErrorText="Es requerido">
-                    <Entry HeightRequest="50" Text="{Binding CurrentMeasure}" Keyboard="Numeric" TextColor="Black" />
+                <inputLayout:SfTextInputLayout Hint="{Binding SelectedMachine.ContName}" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentMeasure}" ErrorText="Es requerido" IsEnabled="{Binding IsEnableCurrentMeasure}">
+                    <Entry HeightRequest="50" Text="{Binding CurrentMeasure}" Keyboard="Numeric" TextColor="Black" IsReadOnly="{Binding IsReadOnly}" />
                     <inputLayout:SfTextInputLayout.ErrorLabelStyle>
                         <inputLayout:LabelStyle TextColor="Red" />
                     </inputLayout:SfTextInputLayout.ErrorLabelStyle>
@@ -82,14 +90,14 @@
                     </inputLayout:SfTextInputLayout.ErrorLabelStyle>
                 </inputLayout:SfTextInputLayout>
 
-                <inputLayout:SfTextInputLayout Hint="Litros en pipa" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentTankLiters}" ErrorText="Es requerido">
+                <!--<inputLayout:SfTextInputLayout Hint="Litros en pipa" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentTankLiters}" ErrorText="Es requerido">
                     <Entry HeightRequest="50" Text="{Binding CurrentTankLiters}" Keyboard="Numeric" TextColor="Black" />
                     <inputLayout:SfTextInputLayout.ErrorLabelStyle>
                         <inputLayout:LabelStyle TextColor="Red" />
                     </inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                </inputLayout:SfTextInputLayout>
+                </inputLayout:SfTextInputLayout>-->
 
-                <Button Text="Registrar consumo" Command="{Binding SaveRegisterCommand}" IsEnabled="{Binding IsNotBusy}"></Button>
+                <Button Text="Registrar consumo" Command="{Binding SaveRegisterCommand}" IsEnabled="{Binding IsEnabled}"></Button>
 
             </VerticalStackLayout>
         </ScrollView>
