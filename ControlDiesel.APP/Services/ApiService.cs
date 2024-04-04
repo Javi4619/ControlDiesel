@@ -13,7 +13,7 @@ namespace ControlDiesel.APP.Services
     {
         HttpClient httpClient;
         HttpClientHandler clientHandler = new HttpClientHandler();
-        string URL = "https://5d99-45-188-76-84.ngrok-free.app/";
+        string URL = "https://controldiesel.azurewebsites.net/";
 
         public ApiService()
         {

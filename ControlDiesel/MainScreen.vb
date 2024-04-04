@@ -35,4 +35,12 @@
         Next
 
     End Function
+
+    Private Sub DatosDeOperadoresToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles DatosDeOperadoresToolStripMenuItem.Click
+        Dim MD_OperatorsData = New MD_OperatorsData
+        If Not TheFormIsAlreadyLoaded(MD_OperatorsData.Name) Then
+            MD_OperatorsData.MdiParent = Me
+            MD_OperatorsData.Show()
+        End If
+    End Sub
 End Class

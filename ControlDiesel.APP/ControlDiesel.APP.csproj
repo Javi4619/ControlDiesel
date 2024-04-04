@@ -20,7 +20,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 
 		<!-- Display name -->
-		<ApplicationTitle>ControlDiesel.APP</ApplicationTitle>
+		<ApplicationTitle>Control de Diesel</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.controldiesel</ApplicationId>
@@ -46,7 +46,7 @@
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\title.svg" Color="#512BD4" BaseSize="350,350" />
+		<MauiSplashScreen Include="Resources\Splash\title.svg" Color="#512BD4" BaseSize="500,500" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />

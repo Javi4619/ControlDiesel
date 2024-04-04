@@ -42,10 +42,14 @@ namespace ControlDiesel.API.Controllers
                 int pk = 0;
                 pk = operations.Count > 0 ? operations.First().Recid + 1 : 1;
 
+                // Obtener la zona horaria de GMT-6 (UTC-6)
+                TimeZoneInfo tz = TimeZoneInfo.CreateCustomTimeZone("GMT-6", new TimeSpan(-6, 0, 0), "GMT-6", "GMT-6");
+                DateTime horaCiudadDeMexico = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz);
+
                 var item = new OpRecordsOfLoad
                 {
                     Recid = pk,
-                    Recdate = data.Date,
+                    Recdate = horaCiudadDeMexico,
                     Typeid = data.Typeid,
                     Typename = data.TypeName,
                     Operid = data.OperatorId,
@@ -57,20 +61,36 @@ namespace ControlDiesel.API.Controllers
                     Reccount = data.CurrentCount,
                     Recuom = data.MeasureUnit,
                     Reccolit = data.CountLiters,
-                    Reccheck = data.CountLiters,
                     Tankstol = tankInformation.Tankbala.Value,
                 };
 
-                item.Reccolol = item.Reccolit - item.Recload;
+                item.Reccolol = lastRegister.Reccolit;
+                item.Reccheck = lastRegister.Reccolit + item.Recload;
+
                 item.Recdiffe = item.Reccheck - item.Reccolit;
-                item.Recperf = item.Recload / (item.Reccount - item.Reccoold);
+                if (item.Recuom.Equals("Kilómetros"))
+                {
+                    item.Recperf = (item.Reccount - machine.Counter) / item.Recload;
+                }
+                else
+                {
+                    var dividend = item.Reccount - machine.Counter;
+                    if (dividend > 0) {
+                        item.Recperf = item.Recload / dividend;
+                    }
+                    else
+                    {
+                        item.Recperf = 0;
+                    }
+                }
+                
                 item.Tankstat = item.Tankstol - item.Recload;
 
                 var add = _context.OpRecordsOfLoads.Add(item);
 
                 //Actualizamos los datos de la maquinaria
                 machine.Lastoper = item.Operid;
-                machine.Counter = machine.Counter + data.CurrentCount;
+                machine.Counter = data.CurrentCount;
                 _context.MdMachines.Update(machine);
 
                 //Actualizamos la información vigente en tanque
