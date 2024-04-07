@@ -302,10 +302,11 @@ Partial Class OP_CaptureRecords
         GB_CaptureData.Margin = New Padding(3, 2, 3, 2)
         GB_CaptureData.Name = "GB_CaptureData"
         GB_CaptureData.Padding = New Padding(3, 2, 3, 2)
-        GB_CaptureData.Size = New Size(1252, 261)
+        GB_CaptureData.Size = New Size(1252, 40)
         GB_CaptureData.TabIndex = 21
         GB_CaptureData.TabStop = False
         GB_CaptureData.Text = "Datos del consumo"
+        GB_CaptureData.Visible = False
         ' 
         ' BT_Refresh
         ' 
@@ -401,11 +402,11 @@ Partial Class OP_CaptureRecords
         ' GB_DisplayData
         ' 
         GB_DisplayData.Controls.Add(DGV_DisplayData)
-        GB_DisplayData.Location = New Point(18, 296)
+        GB_DisplayData.Location = New Point(18, 129)
         GB_DisplayData.Margin = New Padding(3, 2, 3, 2)
         GB_DisplayData.Name = "GB_DisplayData"
         GB_DisplayData.Padding = New Padding(3, 2, 3, 2)
-        GB_DisplayData.Size = New Size(1572, 250)
+        GB_DisplayData.Size = New Size(1572, 417)
         GB_DisplayData.TabIndex = 22
         GB_DisplayData.TabStop = False
         GB_DisplayData.Text = "Registro de consumos de diesel"
@@ -421,13 +422,13 @@ Partial Class OP_CaptureRecords
         DGV_DisplayData.Name = "DGV_DisplayData"
         DGV_DisplayData.RowHeadersWidth = 51
         DGV_DisplayData.RowTemplate.Height = 29
-        DGV_DisplayData.Size = New Size(1566, 230)
+        DGV_DisplayData.Size = New Size(1566, 397)
         DGV_DisplayData.TabIndex = 0
         ' 
         ' BT_UpdateChanges
         ' 
         BT_UpdateChanges.Image = CType(resources.GetObject("BT_UpdateChanges.Image"), Image)
-        BT_UpdateChanges.Location = New Point(1530, 256)
+        BT_UpdateChanges.Location = New Point(1541, 76)
         BT_UpdateChanges.Margin = New Padding(3, 2, 3, 2)
         BT_UpdateChanges.Name = "BT_UpdateChanges"
         BT_UpdateChanges.Size = New Size(46, 34)
