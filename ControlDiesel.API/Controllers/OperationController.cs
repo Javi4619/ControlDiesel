@@ -67,7 +67,7 @@ namespace ControlDiesel.API.Controllers
                 item.Reccolol = lastRegister.Reccolit;
                 item.Reccheck = lastRegister.Reccolit + item.Recload;
 
-                item.Recdiffe = item.Reccheck - item.Reccolit;
+                item.Recdiffe = Math.Abs(item.Reccheck.Value - item.Reccolit.Value);
                 if (item.Recuom.Equals("Kilómetros"))
                 {
                     item.Recperf = (item.Reccount - machine.Counter) / item.Recload;
