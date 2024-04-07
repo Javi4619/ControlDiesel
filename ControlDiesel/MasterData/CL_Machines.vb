@@ -71,6 +71,15 @@ Public Class CL_Machines
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
     End Sub
 
+    Sub New(P_MACHID, P_MACHNAME, P_TYPEID, P_CONTID, P_COUNTER)
+        DB_Connection = New SqlConnection(My.Settings.ConnectionString)
+        MACHID = P_MACHID
+        MACHNAME = P_MACHNAME
+        TYPEID = P_TYPEID
+        CONTID = P_CONTID
+        COUNTER = P_COUNTER
+    End Sub
+
     Public Function GetListOfMachines() As DataTable
 
         Try
@@ -189,5 +198,81 @@ Public Class CL_Machines
             DB_Connection.Close()
             MsgBox("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineOperator()")
         End Try
+    End Function
+
+    Public Function InsertRecordOfMachine() As Boolean
+        Dim F_Resutl = False
+        Try
+
+            DB_Command = New SqlCommand With {
+                .CommandText = "INS_MACHINE",
+                .CommandType = CommandType.StoredProcedure
+            }
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            DB_Command.Parameters.AddWithValue("MACHNAME", _MACHNAME)
+            DB_Command.Parameters.AddWithValue("TYPEID", _TYPEID)
+            DB_Command.Parameters.AddWithValue("CONTID", _CONTID)
+            DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTER)
+
+            DB_Command.ExecuteNonQuery()
+
+            DB_Connection.Close()
+            Return True
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " InsertRecordOfMachine()")
+        End Try
+        Return F_Resutl
+    End Function
+
+    Public Function UpdateRecordOfMachine() As Boolean
+        Dim F_Resutl = False
+        Try
+
+            DB_Command = New SqlCommand With {
+                .CommandText = "UPD_MACHINE",
+                .CommandType = CommandType.StoredProcedure
+            }
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            DB_Command.Parameters.AddWithValue("MACHID", _MACHID)
+            DB_Command.Parameters.AddWithValue("MACHNAME", _MACHNAME)
+            DB_Command.Parameters.AddWithValue("TYPEID", _TYPEID)
+            DB_Command.Parameters.AddWithValue("CONTID", _CONTID)
+            DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTER)
+
+            DB_Command.ExecuteNonQuery()
+
+            DB_Connection.Close()
+            Return True
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " UpdateRecordOfMachine()")
+        End Try
+        Return F_Resutl
+    End Function
+
+    Public Function DeleteRecordOfMachine(P_MACHID) As Boolean
+        Dim F_Resutl = False
+        Try
+
+            DB_Command = New SqlCommand With {
+                .CommandText = "DEL_MACHINE",
+                .CommandType = CommandType.StoredProcedure
+            }
+            DB_Connection.Open()
+            DB_Command.Connection = DB_Connection
+            DB_Command.Parameters.AddWithValue("MACHID", P_MACHID)
+
+            DB_Command.ExecuteNonQuery()
+
+            DB_Connection.Close()
+            Return True
+        Catch ex As Exception
+            DB_Connection.Close()
+            MsgBox("Ocurrio el siguiente error: " & ex.Message & " DeleteRecordOfMachine()")
+        End Try
+        Return F_Resutl
     End Function
 End Class

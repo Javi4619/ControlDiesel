@@ -61,7 +61,7 @@
         TB_OpSelast.Text = ""
     End Sub
 
-    Private Sub BT_SaveOperator_Click(sender As Object, e As EventArgs) Handles BT_SaveOperator.Click
+    Private Sub BT_SaveOperator_Click(sender As Object, e As EventArgs) Handles BT_Save.Click
         If TB_OperName.Text <> "" And TB_OpLastName.Text <> "" And TB_OpSelast.Text <> "" Then
             Dim message As String
             Dim idOperator As Integer = CInt(TB_ID.Text.ToString())

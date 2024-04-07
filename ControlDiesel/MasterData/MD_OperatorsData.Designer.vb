@@ -29,7 +29,7 @@ Partial Class MD_OperatorsData
         DGV_DisplayData = New DataGridView()
         CBI_Edit = New DataGridViewImageColumn()
         CBI_Delete = New DataGridViewImageColumn()
-        BT_SaveOperator = New Button()
+        BT_Save = New Button()
         LB_AM = New Label()
         LB_AP = New Label()
         TB_OpSelast = New TextBox()
@@ -45,7 +45,7 @@ Partial Class MD_OperatorsData
         GB_Operators.Controls.Add(TB_ID)
         GB_Operators.Controls.Add(Label1)
         GB_Operators.Controls.Add(DGV_DisplayData)
-        GB_Operators.Controls.Add(BT_SaveOperator)
+        GB_Operators.Controls.Add(BT_Save)
         GB_Operators.Controls.Add(LB_AM)
         GB_Operators.Controls.Add(LB_AP)
         GB_Operators.Controls.Add(TB_OpSelast)
@@ -114,18 +114,18 @@ Partial Class MD_OperatorsData
         CBI_Delete.ToolTipText = "Eliminar"
         CBI_Delete.Width = 5
         ' 
-        ' BT_SaveOperator
+        ' BT_Save
         ' 
-        BT_SaveOperator.BackColor = SystemColors.ButtonFace
-        BT_SaveOperator.Image = My.Resources.Resources.save_icon
-        BT_SaveOperator.ImageAlign = ContentAlignment.MiddleLeft
-        BT_SaveOperator.Location = New Point(342, 159)
-        BT_SaveOperator.Name = "BT_SaveOperator"
-        BT_SaveOperator.Size = New Size(94, 29)
-        BT_SaveOperator.TabIndex = 4
-        BT_SaveOperator.Text = "Guardar"
-        BT_SaveOperator.TextAlign = ContentAlignment.MiddleRight
-        BT_SaveOperator.UseVisualStyleBackColor = False
+        BT_Save.BackColor = SystemColors.ButtonFace
+        BT_Save.Image = My.Resources.Resources.save_icon
+        BT_Save.ImageAlign = ContentAlignment.MiddleLeft
+        BT_Save.Location = New Point(342, 159)
+        BT_Save.Name = "BT_Save"
+        BT_Save.Size = New Size(94, 29)
+        BT_Save.TabIndex = 4
+        BT_Save.Text = "Guardar"
+        BT_Save.TextAlign = ContentAlignment.MiddleRight
+        BT_Save.UseVisualStyleBackColor = False
         ' 
         ' LB_AM
         ' 
@@ -198,7 +198,7 @@ Partial Class MD_OperatorsData
     Friend WithEvents LB_AM As Label
     Friend WithEvents TB_OpSelast As TextBox
     Friend WithEvents TB_OpLastName As TextBox
-    Friend WithEvents BT_SaveOperator As Button
+    Friend WithEvents BT_Save As Button
     Friend WithEvents DGV_DisplayData As DataGridView
     Friend WithEvents TB_ID As TextBox
     Friend WithEvents Label1 As Label

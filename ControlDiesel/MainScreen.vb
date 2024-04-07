@@ -51,4 +51,12 @@
             MD_MachineTypesData.Show()
         End If
     End Sub
+
+    Private Sub RegistroDeMaquinasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles RegistroDeMaquinasToolStripMenuItem.Click
+        Dim MD_MachinesData = New MD_MachinesData
+        If Not TheFormIsAlreadyLoaded(MD_MachinesData.Name) Then
+            MD_MachinesData.MdiParent = Me
+            MD_MachinesData.Show()
+        End If
+    End Sub
 End Class
