@@ -117,4 +117,26 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <metadata name="CBI_Edit.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="CBI_Edit.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABGdBTUEAALGPC/xhBQAAAHNJREFUSEvt
+        kdEJgDAMBTuPU7qGK/jpLE7hEpoDH5agPzYVhBwcxX5cMC3JF0zmZi7mwEUks7lXrmbYEB+X3DfzFJdN
+        KM46fBh5k9fUcXY9nt+yaT0+Dpz6k4xn/OK/cSCCXeKgARAeBw2oDYtD13hyQykHeMBiBZFxetsAAAAA
+        SUVORK5CYII=
+</value>
+  </data>
+  <metadata name="CBI_Delete.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <data name="CBI_Delete.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABGdBTUEAALGPC/xhBQAAAGtJREFUSEvt
+        zbENgDAMRNGMzmYswT7gFHRGL0YoosiXrjjJ990WX3E+5BWZqBKSjSoZonQcVO/nP6h2IoE6kUCdSKBO
+        JFAnEqgTCdSJBOpEAnVSHfzvwR65R6Ppm2G2yBHJRFn6bd8sqrR2AdGAl5OiwEitAAAAAElFTkSuQmCC
+</value>
+  </data>
 </root>

@@ -43,4 +43,12 @@
             MD_OperatorsData.Show()
         End If
     End Sub
+
+    Private Sub TiposDeMaquinasToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles TiposDeMaquinasToolStripMenuItem.Click
+        Dim MD_MachineTypesData = New MD_MachineTypesData
+        If Not TheFormIsAlreadyLoaded(MD_MachineTypesData.Name) Then
+            MD_MachineTypesData.MdiParent = Me
+            MD_MachineTypesData.Show()
+        End If
+    End Sub
 End Class

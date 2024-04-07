@@ -502,4 +502,8 @@ Public Class OP_CaptureRecords
         DGV_DisplayData.Rows(e.RowIndex).Cells(0).Style.BackColor = Color.OrangeRed
 
     End Sub
+
+    Private Sub GB_CaptureData_Enter(sender As Object, e As EventArgs) Handles GB_CaptureData.Enter
+
+    End Sub
 End Class
