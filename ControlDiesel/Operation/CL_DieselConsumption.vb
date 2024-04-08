@@ -304,6 +304,44 @@ Public Class CL_DieselConsumption
         Return F_Resutl
     End Function
 
+    Public Function UpdateRecordOfConsumptionTransaction(sqlConnection, transaction) As Boolean
+        Dim F_Resutl = False
+        Try
+
+            DB_Command = New SqlCommand With {
+                .CommandText = "UPD_RECORDOFLOAD",
+                .CommandType = CommandType.StoredProcedure,
+                .Transaction = transaction
+            }
+            'sqlConnection.Open()
+            DB_Command.Connection = sqlConnection
+            DB_Command.Parameters.AddWithValue("RECID", _RECID)
+            DB_Command.Parameters.AddWithValue("TYPENAME", _TYPENAME)
+            DB_Command.Parameters.AddWithValue("MACHNAME", _MACHNAME)
+            DB_Command.Parameters.AddWithValue("RECLOAD", CDec(_RECLOAD))
+            DB_Command.Parameters.AddWithValue("RECCOOLD", CDec(_RECCOOLD))
+            DB_Command.Parameters.AddWithValue("RECCOUNT", CDec(_RECCOUNT))
+            DB_Command.Parameters.AddWithValue("RECUOM", _RECUOM)
+            DB_Command.Parameters.AddWithValue("RECCOLOL", CDec(_RECCOLOL))
+            DB_Command.Parameters.AddWithValue("RECCOLIT", CDec(_RECCOLIT))
+            DB_Command.Parameters.AddWithValue("RECCHECK", CDec(_RECCHECK))
+            DB_Command.Parameters.AddWithValue("RECDIFFE", CDec(_RECDIFFE))
+            DB_Command.Parameters.AddWithValue("RECPERF", CDec(_RECPERF))
+            DB_Command.Parameters.AddWithValue("TANKSTOL", CDec(_TANKSTOL))
+            DB_Command.Parameters.AddWithValue("TANKSTAT", CDec(_TANKSTAT))
+            DB_Command.Parameters.AddWithValue("OPERNAME", _OPERNAME)
+
+            DB_Command.ExecuteNonQuery()
+
+            'sqlConnection.Close()
+            Return True
+        Catch ex As Exception
+            'sqlConnection.Close()
+            Throw New Exception("Ocurrio el siguiente error: " & ex.Message & " UpdateRecordOfConsumption()")
+        End Try
+        Return F_Resutl
+    End Function
+
     Public Function GetConsupmtionRecords() As DataTable
 
         Try

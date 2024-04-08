@@ -149,6 +149,27 @@ Public Class CL_TankDiesel
         End Try
     End Function
 
+    Public Function UpdateTankBalanceTransaction(sqlConnection, transaction) As Boolean
+        Try
+            DB_Command = New SqlCommand With {
+                .CommandText = "UPD_UPDATETANKBALANCE",
+                .CommandType = CommandType.StoredProcedure,
+                .Transaction = transaction
+            }
+            'sqlConnection.Open()
+            DB_Command.Connection = sqlConnection
+            DB_Command.Parameters.AddWithValue("TANKBALA", TANKBALA)
+            DB_Command.ExecuteNonQuery()
+
+            'sqlConnection.Close()
+            Return True
+
+        Catch ex As Exception
+            'sqlConnection.Close()
+            Throw New Exception("Ocurrio el siguiente error: " & ex.Message & " UpdateTankBalance()")
+        End Try
+    End Function
+
     Public Function InsertTankLoad() As Boolean
         Dim F_Resutl = False
         Try

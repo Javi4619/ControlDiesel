@@ -252,7 +252,11 @@ Public Class OP_CaptureRecords
         DGV_DisplayData.Columns(2).ReadOnly = True
         DGV_DisplayData.Columns(3).ReadOnly = True
         DGV_DisplayData.Columns(4).ReadOnly = True
+        DGV_DisplayData.Columns(6).ReadOnly = True
         DGV_DisplayData.Columns(8).ReadOnly = True
+        DGV_DisplayData.Columns(9).ReadOnly = True
+        DGV_DisplayData.Columns(14).ReadOnly = True
+        DGV_DisplayData.Columns(15).ReadOnly = True
 
         DGV_DisplayData.Columns(0).SortMode = DataGridViewColumnSortMode.NotSortable
         DGV_DisplayData.Columns(1).SortMode = DataGridViewColumnSortMode.NotSortable
@@ -345,64 +349,75 @@ Public Class OP_CaptureRecords
         If ListOfRows.length() > 0 Then
             'Por cada linea modificada
             RemoveDuplicatesInArray()
-            For Each Item As Integer In ObtenerValoresDelArreglo().ToList
-                DisplayedRow = DGV_DisplayData.Rows(Item)
+            MachineDetails.DB_Connection.Open()
+            Dim transaction = MachineDetails.DB_Connection.BeginTransaction()
+            Try
+                For Each Item As Integer In ObtenerValoresDelArreglo().ToList
+                    DisplayedRow = DGV_DisplayData.Rows(Item)
 
-                MachineDetails.MACHID = CInt(DisplayedRow.Cells(3).Value)
-                MachineDetailsTable = MachineDetails.GetMachineDetails()
+                    MachineDetails.MACHID = CInt(DisplayedRow.Cells(3).Value)
+                    MachineDetailsTable = MachineDetails.GetMachineDetailsTransaction(MachineDetails.DB_Connection, transaction)
 
-                For Each Machine As DataRow In MachineDetailsTable.Rows
-                    G_ControlType = Machine(4) 'Tipo de control
-                    G_ControlName = Machine(5).ToString.Trim() 'Texto Horometro/Kilometraje
-                    G_CurrentCounter = CDec(Machine(6)) 'Value Horometro/Kilometraje
-                    G_CounterX = Machine(10).ToString 'Con/sin horometro/kilometraje
-                    CalculatedValues = CalculationOfDifferencePerformance(DisplayedRow.Cells(6).Value, DisplayedRow.Cells(7).Value, DisplayedRow.Cells(5).Value, DisplayedRow.Cells(9).Value, DisplayedRow.Cells(10).Value)
-                    For Each CalculateValue As DataRow In CalculatedValues.Rows
-                        DisplayedRow.Cells(11).Value = CalculateValue(0) 'RECCHECK
-                        DisplayedRow.Cells(12).Value = CalculateValue(1) 'RECDIFFE
-                        DisplayedRow.Cells(13).Value = CalculateValue(2) 'RECPERF
+                    For Each Machine As DataRow In MachineDetailsTable.Rows
+                        G_ControlType = Machine(4) 'Tipo de control
+                        G_ControlName = Machine(5).ToString.Trim() 'Texto Horometro/Kilometraje
+                        G_CurrentCounter = CDec(Machine(6)) 'Value Horometro/Kilometraje
+                        G_CounterX = Machine(10).ToString 'Con/sin horometro/kilometraje
+                        CalculatedValues = CalculationOfDifferencePerformance(DisplayedRow.Cells(6).Value, DisplayedRow.Cells(7).Value, DisplayedRow.Cells(5).Value, DisplayedRow.Cells(9).Value, DisplayedRow.Cells(10).Value)
+                        For Each CalculateValue As DataRow In CalculatedValues.Rows
+                            DisplayedRow.Cells(11).Value = CalculateValue(0) 'RECCHECK
+                            DisplayedRow.Cells(12).Value = CalculateValue(1) 'RECDIFFE
+                            DisplayedRow.Cells(13).Value = CalculateValue(2) 'RECPERF
+                        Next
+                        MachineDetails.MACHID = Machine(0)
+                        If G_CounterX = "X" Then
+                            MachineDetails.COUNTER = CDec(DisplayedRow.Cells(7).Value)
+                        Else
+                            MachineDetails.COUNTER = 0.0
+                        End If
+                        MachineDetails.UpdateMachineCounterTransaction(MachineDetails.DB_Connection, transaction)
                     Next
-                    MachineDetails.MACHID = Machine(0)
-                    If G_CounterX = "X" Then
-                        MachineDetails.COUNTER = CDec(DisplayedRow.Cells(7).Value)
-                    Else
-                        MachineDetails.COUNTER = 0.0
-                    End If
-                    MachineDetails.UpdateMachineCounter()
+
+                    'calcular diferencia entre cantidad nueva y anterior
+
+                    Dim DisplayDisplayedRow As New CL_DieselConsumption(
+                        DisplayedRow.Cells(0).Value,'RECID
+                        DisplayedRow.Cells(1).Value,'RECDATE
+                        DisplayedRow.Cells(2).Value,'TYPENAME
+                        DisplayedRow.Cells(3).Value,'MACHID
+                        DisplayedRow.Cells(4).Value,'MACHNAME
+                        DisplayedRow.Cells(5).Value,'RECLOAD
+                        DisplayedRow.Cells(6).Value,'RECCOOLD
+                        DisplayedRow.Cells(7).Value,'RECCOUNT
+                        DisplayedRow.Cells(8).Value,'RECUOM
+                        DisplayedRow.Cells(9).Value,'RECCOLOL
+                        DisplayedRow.Cells(10).Value,'RECCOLIT
+                        DisplayedRow.Cells(11).Value,'RECCHECK
+                        DisplayedRow.Cells(12).Value,'RECDIFFE
+                        DisplayedRow.Cells(13).Value,'RECPERF
+                        DisplayedRow.Cells(14).Value,'TANKSTOL
+                        DisplayedRow.Cells(15).Value,'TANKSTAT
+                        DisplayedRow.Cells(16).Value 'OPERNAME
+                        )
+
+                    TankDielel.TANKBALA = CDec(DGV_DisplayData.Rows(0).Cells(15).Value)
+                    TankDielel.UpdateTankBalanceTransaction(MachineDetails.DB_Connection, transaction)
+
+                    DisplayDisplayedRow.UpdateRecordOfConsumptionTransaction(MachineDetails.DB_Connection, transaction)
+                    DGV_DisplayData.Rows(Item).Cells(0).Style.BackColor = Color.White
                 Next
 
-                'calcular diferencia entre cantidad nueva y anterior
+                MessageBox.Show("Los registros fueron actualizados.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                transaction.Commit()
+                MachineDetails.DB_Connection.Close()
+                ReDim ListOfRows(-1)
+                InitializationOfFields()
 
-                Dim DisplayDisplayedRow As New CL_DieselConsumption(
-                    DisplayedRow.Cells(0).Value,'RECID
-                    DisplayedRow.Cells(1).Value,'RECDATE
-                    DisplayedRow.Cells(2).Value,'TYPENAME
-                    DisplayedRow.Cells(3).Value,'MACHID
-                    DisplayedRow.Cells(4).Value,'MACHNAME
-                    DisplayedRow.Cells(5).Value,'RECLOAD
-                    DisplayedRow.Cells(6).Value,'RECCOOLD
-                    DisplayedRow.Cells(7).Value,'RECCOUNT
-                    DisplayedRow.Cells(8).Value,'RECUOM
-                    DisplayedRow.Cells(9).Value,'RECCOLOL
-                    DisplayedRow.Cells(10).Value,'RECCOLIT
-                    DisplayedRow.Cells(11).Value,'RECCHECK
-                    DisplayedRow.Cells(12).Value,'RECDIFFE
-                    DisplayedRow.Cells(13).Value,'RECPERF
-                    DisplayedRow.Cells(14).Value,'TANKSTOL
-                    DisplayedRow.Cells(15).Value,'TANKSTAT
-                    DisplayedRow.Cells(16).Value 'OPERNAME
-                    )
-
-                TankDielel.TANKBALA = CDec(DGV_DisplayData.Rows(0).Cells(15).Value)
-                TankDielel.UpdateTankBalance()
-
-                DisplayDisplayedRow.UpdateRecordOfConsumption()
-                DGV_DisplayData.Rows(Item).Cells(0).Style.BackColor = Color.White
-            Next
-
-            MessageBox.Show("Los registros fueron actualizados.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information)
-            ReDim ListOfRows(-1)
-            InitializationOfFields()
+            Catch ex As Exception
+                transaction.Rollback()
+                MachineDetails.DB_Connection.Close()
+                MsgBox(ex.Message)
+            End Try
         End If
 
     End Sub
@@ -464,8 +479,8 @@ Public Class OP_CaptureRecords
                 'En caso de una diferencia se muestra
                 'TB_DifferenceValue.Text = Math.Abs(Temp_LitersCounter - CounterLiters)
                 'TB_ValueVerification.Text = CounterLiters
-                CalculatedRow("VerificationValue") = CounterLiters
-                CalculatedRow("DifferenceValue") = CounterLiters - (OldCounterLiters + LitersQuantity)
+                CalculatedRow("VerificationValue") = OldCounterLiters + LitersQuantity
+                CalculatedRow("DifferenceValue") = Math.Abs(CalculatedRow("VerificationValue") - CounterLiters)
                 'PN_ColorIndicator.BackColor = Color.Red
             End If
         Else
@@ -484,7 +499,13 @@ Public Class OP_CaptureRecords
             Else 'Horas
                 'cuando son por horas son litros/hora = 200 litros /( horometro actual - horometro carga anterior )
                 'PerformanceCalculation = LitersQuantity / (CounterValue - G_Counter)
-                CalculatedRow("PerformanceValue") = LitersQuantity / (CounterValue - OldCounterValue)
+                Dim dividend As Decimal = CounterValue - OldCounterValue
+                If dividend > 0 Then
+                    CalculatedRow("PerformanceValue") = LitersQuantity / (CounterValue - OldCounterValue)
+                Else
+                    CalculatedRow("PerformanceValue") = 0.0
+                End If
+
                 'TB_PerformanceValue.Text = PerformanceCalculation.ToString("###,###,###.##")
             End If
         Else

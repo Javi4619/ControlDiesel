@@ -132,6 +132,33 @@ Public Class CL_Machines
 
     End Function
 
+    Public Function GetMachineDetailsTransaction(sqlConnection, transaction) As DataTable
+
+        Try
+            DB_Command = New SqlCommand With {
+            .CommandText = "SEL_GETMACHINEDETAILS",
+            .CommandType = CommandType.StoredProcedure,
+            .Transaction = transaction
+            }
+
+            'sqlConnection.Open()
+            DB_Command.Connection = sqlConnection
+            DB_Command.Parameters.AddWithValue("MACHID", _MACHID)
+            DB_Reader = DB_Command.ExecuteReader()
+
+            Dim QueryTable As New DataTable
+            QueryTable.Load(DB_Reader)
+            DB_Reader.Close()
+            'sqlConnection.Close()
+
+            Return QueryTable
+        Catch ex As Exception
+            'sqlConnection.Close()
+            Throw New Exception("Ocurrio el siguiente error: " & ex.Message & " GetMachineDetails()")
+        End Try
+
+    End Function
+
     Public Function GetMachineDetailsByName() As DataTable
 
         Try
@@ -175,7 +202,31 @@ Public Class CL_Machines
 
         Catch ex As Exception
             DB_Connection.Close()
-            MsgBox("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineCounter()")
+            'MsgBox("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineCounter()")
+            Throw New Exception("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineCounter()")
+        End Try
+    End Function
+
+    Public Function UpdateMachineCounterTransaction(sqlConnection, transaction) As Boolean
+        Try
+            DB_Command = New SqlCommand With {
+                .CommandText = "UPD_UPDATEMACHINECOUNTER",
+                .CommandType = CommandType.StoredProcedure,
+                .Transaction = transaction
+            }
+            'DB_Connection.Open()
+            DB_Command.Connection = sqlConnection
+            DB_Command.Parameters.AddWithValue("MACHID", _MACHID)
+            DB_Command.Parameters.AddWithValue("COUNTER", _COUNTER)
+            DB_Command.ExecuteNonQuery()
+
+            'DB_Connection.Close()
+            Return True
+
+        Catch ex As Exception
+            'DB_Connection.Close()
+            'MsgBox("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineCounter()")
+            Throw New Exception("Ocurrio el siguiente error: " & ex.Message & " UpdateMachineCounter()")
         End Try
     End Function
 
