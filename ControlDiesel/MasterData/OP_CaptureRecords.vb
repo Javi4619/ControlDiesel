@@ -252,11 +252,11 @@ Public Class OP_CaptureRecords
         DGV_DisplayData.Columns(2).ReadOnly = True
         DGV_DisplayData.Columns(3).ReadOnly = True
         DGV_DisplayData.Columns(4).ReadOnly = True
-        DGV_DisplayData.Columns(6).ReadOnly = True
+        'DGV_DisplayData.Columns(6).ReadOnly = True
         DGV_DisplayData.Columns(8).ReadOnly = True
         DGV_DisplayData.Columns(9).ReadOnly = True
-        DGV_DisplayData.Columns(14).ReadOnly = True
-        DGV_DisplayData.Columns(15).ReadOnly = True
+        'DGV_DisplayData.Columns(14).ReadOnly = True
+        'DGV_DisplayData.Columns(15).ReadOnly = True
 
         DGV_DisplayData.Columns(0).SortMode = DataGridViewColumnSortMode.NotSortable
         DGV_DisplayData.Columns(1).SortMode = DataGridViewColumnSortMode.NotSortable
