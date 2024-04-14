@@ -90,9 +90,9 @@ Partial Class MD_MachinesData
         CB_CounterX.AutoSize = True
         CB_CounterX.Location = New Point(33, 199)
         CB_CounterX.Name = "CB_CounterX"
-        CB_CounterX.Size = New Size(76, 19)
+        CB_CounterX.Size = New Size(150, 19)
         CB_CounterX.TabIndex = 5
-        CB_CounterX.Text = "Contador"
+        CB_CounterX.Text = "¿Cuenta con Contador?"
         CB_CounterX.UseVisualStyleBackColor = True
         ' 
         ' CB_MachineControlType
