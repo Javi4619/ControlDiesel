@@ -24,6 +24,8 @@ Partial Class MD_MachinesData
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(MD_MachinesData))
         GB_Machines = New GroupBox()
+        NUD_CurrentContador = New NumericUpDown()
+        Label2 = New Label()
         CB_CounterX = New CheckBox()
         CB_MachineControlType = New ComboBox()
         CB_MachineType = New ComboBox()
@@ -38,11 +40,14 @@ Partial Class MD_MachinesData
         TB_MachineName = New TextBox()
         LB_Name = New Label()
         GB_Machines.SuspendLayout()
+        CType(NUD_CurrentContador, ComponentModel.ISupportInitialize).BeginInit()
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' GB_Machines
         ' 
+        GB_Machines.Controls.Add(NUD_CurrentContador)
+        GB_Machines.Controls.Add(Label2)
         GB_Machines.Controls.Add(CB_CounterX)
         GB_Machines.Controls.Add(CB_MachineControlType)
         GB_Machines.Controls.Add(CB_MachineType)
@@ -56,40 +61,59 @@ Partial Class MD_MachinesData
         GB_Machines.Controls.Add(LB_Name)
         GB_Machines.Location = New Point(12, 12)
         GB_Machines.Name = "GB_Machines"
-        GB_Machines.Size = New Size(1287, 574)
+        GB_Machines.Size = New Size(1287, 618)
         GB_Machines.TabIndex = 1
         GB_Machines.TabStop = False
         GB_Machines.Text = "Registro de Operadores"
         ' 
+        ' NUD_CurrentContador
+        ' 
+        NUD_CurrentContador.DecimalPlaces = 2
+        NUD_CurrentContador.Location = New Point(166, 153)
+        NUD_CurrentContador.Maximum = New Decimal(New Integer() {1661992959, 1808227885, 5, 0})
+        NUD_CurrentContador.Name = "NUD_CurrentContador"
+        NUD_CurrentContador.Size = New Size(302, 23)
+        NUD_CurrentContador.TabIndex = 4
+        NUD_CurrentContador.ThousandsSeparator = True
+        ' 
+        ' Label2
+        ' 
+        Label2.AutoSize = True
+        Label2.Location = New Point(24, 161)
+        Label2.Name = "Label2"
+        Label2.Size = New Size(138, 15)
+        Label2.TabIndex = 10
+        Label2.Text = "Valor actual del contador"
+        ' 
         ' CB_CounterX
         ' 
         CB_CounterX.AutoSize = True
-        CB_CounterX.Location = New Point(30, 157)
+        CB_CounterX.Location = New Point(33, 199)
         CB_CounterX.Name = "CB_CounterX"
         CB_CounterX.Size = New Size(76, 19)
-        CB_CounterX.TabIndex = 9
+        CB_CounterX.TabIndex = 5
         CB_CounterX.Text = "Contador"
         CB_CounterX.UseVisualStyleBackColor = True
         ' 
         ' CB_MachineControlType
         ' 
         CB_MachineControlType.FormattingEnabled = True
-        CB_MachineControlType.Location = New Point(134, 121)
+        CB_MachineControlType.Location = New Point(166, 119)
         CB_MachineControlType.Name = "CB_MachineControlType"
         CB_MachineControlType.Size = New Size(302, 23)
-        CB_MachineControlType.TabIndex = 8
+        CB_MachineControlType.TabIndex = 3
         ' 
         ' CB_MachineType
         ' 
         CB_MachineType.FormattingEnabled = True
-        CB_MachineType.Location = New Point(134, 90)
+        CB_MachineType.Location = New Point(166, 88)
         CB_MachineType.Name = "CB_MachineType"
         CB_MachineType.Size = New Size(302, 23)
-        CB_MachineType.TabIndex = 7
+        CB_MachineType.TabIndex = 2
         ' 
         ' TB_ID
         ' 
-        TB_ID.Location = New Point(134, 24)
+        TB_ID.Location = New Point(166, 22)
         TB_ID.Name = "TB_ID"
         TB_ID.ReadOnly = True
         TB_ID.Size = New Size(302, 23)
@@ -113,7 +137,7 @@ Partial Class MD_MachinesData
         DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
         DGV_DisplayData.Columns.AddRange(New DataGridViewColumn() {CBI_Edit, CBI_Delete})
         DGV_DisplayData.Dock = DockStyle.Bottom
-        DGV_DisplayData.Location = New Point(3, 222)
+        DGV_DisplayData.Location = New Point(3, 266)
         DGV_DisplayData.MultiSelect = False
         DGV_DisplayData.Name = "DGV_DisplayData"
         DGV_DisplayData.ReadOnly = True
@@ -147,7 +171,7 @@ Partial Class MD_MachinesData
         BT_Save.BackColor = SystemColors.ButtonFace
         BT_Save.Image = My.Resources.Resources.save_icon
         BT_Save.ImageAlign = ContentAlignment.MiddleLeft
-        BT_Save.Location = New Point(342, 176)
+        BT_Save.Location = New Point(342, 216)
         BT_Save.Name = "BT_Save"
         BT_Save.Size = New Size(94, 29)
         BT_Save.TabIndex = 4
@@ -175,7 +199,7 @@ Partial Class MD_MachinesData
         ' 
         ' TB_MachineName
         ' 
-        TB_MachineName.Location = New Point(134, 56)
+        TB_MachineName.Location = New Point(166, 54)
         TB_MachineName.Name = "TB_MachineName"
         TB_MachineName.Size = New Size(302, 23)
         TB_MachineName.TabIndex = 1
@@ -201,6 +225,7 @@ Partial Class MD_MachinesData
         WindowState = FormWindowState.Maximized
         GB_Machines.ResumeLayout(False)
         GB_Machines.PerformLayout()
+        CType(NUD_CurrentContador, ComponentModel.ISupportInitialize).EndInit()
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
@@ -219,4 +244,6 @@ Partial Class MD_MachinesData
     Friend WithEvents CB_MachineType As ComboBox
     Friend WithEvents CB_MachineControlType As ComboBox
     Friend WithEvents CB_CounterX As CheckBox
+    Friend WithEvents Label2 As Label
+    Friend WithEvents NUD_CurrentContador As NumericUpDown
 End Class

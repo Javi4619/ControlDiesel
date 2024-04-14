@@ -53,19 +53,24 @@
 
         DGV_DisplayData.Columns(3).SortMode = DataGridViewColumnSortMode.NotSortable
         DGV_DisplayData.Columns(4).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(4).HeaderText = "Nombre"
         DGV_DisplayData.Columns(5).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(5).HeaderText = "Tipo de maquinaria"
         DGV_DisplayData.Columns(6).SortMode = DataGridViewColumnSortMode.NotSortable
         DGV_DisplayData.Columns(7).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(7).HeaderText = "Tipo de contador"
         DGV_DisplayData.Columns(8).SortMode = DataGridViewColumnSortMode.NotSortable
         Dim valueCounter As DataGridViewColumn = DGV_DisplayData.Columns(8)
         If valueCounter IsNot Nothing AndAlso TypeOf valueCounter Is DataGridViewTextBoxColumn Then
             ' Establecer el formato de número con dos decimales
             valueCounter.DefaultCellStyle.Format = "N2"
         End If
+        DGV_DisplayData.Columns(8).HeaderText = "Valor del Contador"
         DGV_DisplayData.Columns(9).SortMode = DataGridViewColumnSortMode.NotSortable
         DGV_DisplayData.Columns(10).SortMode = DataGridViewColumnSortMode.NotSortable
         DGV_DisplayData.Columns(11).SortMode = DataGridViewColumnSortMode.NotSortable
         DGV_DisplayData.Columns(12).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(12).HeaderText = "¿Cuenta con contador?"
 
         DGV_DisplayData.Columns(2).AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
         DGV_DisplayData.Columns(4).AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
@@ -92,6 +97,7 @@
             TB_MachineName.Text = selectedRow.Cells(4).Value.ToString()?.Trim()
             CB_MachineType.SelectedItem = itemMachineType
             CB_MachineControlType.SelectedItem = itemMachineControlType
+            NUD_CurrentContador.Value = selectedRow.Cells(8).Value
             If selectedRow.Cells(12).Value.Equals("X") Then
                 CB_CounterX.Checked = True
             Else
@@ -112,7 +118,7 @@
         If TB_MachineName.Text <> "" And CB_MachineControlType.SelectedIndex <> -1 And CB_MachineType.SelectedIndex <> -1 Then
             Dim message As String
             Dim id As Integer = CInt(TB_ID.Text.ToString())
-            Dim recordMachine As New CL_Machines(TB_ID.Text, TB_MachineName.Text, CB_MachineType.SelectedItem.ID, CB_MachineControlType.SelectedItem.ID, CB_CounterX.Checked)
+            Dim recordMachine As New CL_Machines(TB_ID.Text, TB_MachineName.Text, CB_MachineType.SelectedItem.ID, CB_MachineControlType.SelectedItem.ID, NUD_CurrentContador.Value, CB_CounterX.Checked)
             If id = 0 Then
                 recordMachine.InsertRecordOfMachine()
                 message = "La maquinaria fue agregada correctamente"

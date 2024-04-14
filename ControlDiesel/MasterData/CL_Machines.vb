@@ -11,6 +11,7 @@ Public Class CL_Machines
     Dim _TYPEID As Object
     Dim _CONTID As Object
     Dim _COUNTER As Object
+    Dim _COUNTERX As Object
     Dim _LASTOPER As Object
 
     Public Property MACHID As Object
@@ -67,17 +68,27 @@ Public Class CL_Machines
         End Set
     End Property
 
+    Public Property COUNTERX As Object
+        Get
+            Return _COUNTERX
+        End Get
+        Set(value As Object)
+            _COUNTERX = value
+        End Set
+    End Property
+
     Sub New()
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
     End Sub
 
-    Sub New(P_MACHID, P_MACHNAME, P_TYPEID, P_CONTID, P_COUNTER)
+    Sub New(P_MACHID, P_MACHNAME, P_TYPEID, P_CONTID, P_COUNTER, P_COUNTERX)
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
         MACHID = P_MACHID
         MACHNAME = P_MACHNAME
         TYPEID = P_TYPEID
         CONTID = P_CONTID
         COUNTER = P_COUNTER
+        COUNTERX = P_COUNTERX
     End Sub
 
     Public Function GetListOfMachines() As DataTable
@@ -264,7 +275,8 @@ Public Class CL_Machines
             DB_Command.Parameters.AddWithValue("MACHNAME", _MACHNAME)
             DB_Command.Parameters.AddWithValue("TYPEID", _TYPEID)
             DB_Command.Parameters.AddWithValue("CONTID", _CONTID)
-            DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTER)
+            DB_Command.Parameters.AddWithValue("COUNTER", _COUNTER)
+            DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTERX)
 
             DB_Command.ExecuteNonQuery()
 
@@ -291,7 +303,8 @@ Public Class CL_Machines
             DB_Command.Parameters.AddWithValue("MACHNAME", _MACHNAME)
             DB_Command.Parameters.AddWithValue("TYPEID", _TYPEID)
             DB_Command.Parameters.AddWithValue("CONTID", _CONTID)
-            DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTER)
+            DB_Command.Parameters.AddWithValue("COUNTER", _COUNTER)
+            DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTERX)
 
             DB_Command.ExecuteNonQuery()
 
