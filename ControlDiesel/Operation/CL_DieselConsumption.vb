@@ -342,7 +342,7 @@ Public Class CL_DieselConsumption
         Return F_Resutl
     End Function
 
-    Public Function GetConsupmtionRecords() As DataTable
+    Public Function GetConsupmtionRecords(P_ISMAINTANK) As DataTable
 
         Try
             DB_Command = New SqlCommand With {
@@ -352,7 +352,7 @@ Public Class CL_DieselConsumption
 
             DB_Connection.Open()
             DB_Command.Connection = DB_Connection
-            'DB_Command.Parameters.AddWithValue("", )
+            DB_Command.Parameters.AddWithValue("ISMAINTANK", P_ISMAINTANK)
             DB_Reader = DB_Command.ExecuteReader()
 
             Dim QueryTable As New DataTable

@@ -14,6 +14,7 @@ namespace ControlDiesel.API.ViewModels
         public string LastOperatorName { get; set; }
         public int? ContId { get; set; }
         public string ContName { get; set; }
+        public decimal Balance { get; set; }
         public OpRecordsOfLoad LastRegister { get; set; }
     }
 }

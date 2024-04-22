@@ -127,4 +127,7 @@ public partial class OpRecordsOfLoad
     /// </summary>
     [Column("TANKSTAT", TypeName = "decimal(18, 2)")]
     public decimal? Tankstat { get; set; }
+
+	[Column("ISMAINTANK")]
+	public bool IsMainTank { get; set; }
 }

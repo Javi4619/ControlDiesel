@@ -56,10 +56,14 @@ Partial Class OP_CaptureRecords
         GB_DisplayData = New GroupBox()
         DGV_DisplayData = New DataGridView()
         BT_UpdateChanges = New Button()
+        GroupBox1 = New GroupBox()
+        RB_SecondaryTank = New RadioButton()
+        RB_MainTank = New RadioButton()
         CType(PB_MachinePicture, ComponentModel.ISupportInitialize).BeginInit()
         GB_CaptureData.SuspendLayout()
         GB_DisplayData.SuspendLayout()
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).BeginInit()
+        GroupBox1.SuspendLayout()
         SuspendLayout()
         ' 
         ' LB_SelectMachine
@@ -402,7 +406,7 @@ Partial Class OP_CaptureRecords
         ' GB_DisplayData
         ' 
         GB_DisplayData.Controls.Add(DGV_DisplayData)
-        GB_DisplayData.Location = New Point(18, 129)
+        GB_DisplayData.Location = New Point(18, 146)
         GB_DisplayData.Margin = New Padding(3, 2, 3, 2)
         GB_DisplayData.Name = "GB_DisplayData"
         GB_DisplayData.Padding = New Padding(3, 2, 3, 2)
@@ -428,19 +432,53 @@ Partial Class OP_CaptureRecords
         ' BT_UpdateChanges
         ' 
         BT_UpdateChanges.Image = CType(resources.GetObject("BT_UpdateChanges.Image"), Image)
-        BT_UpdateChanges.Location = New Point(1541, 76)
+        BT_UpdateChanges.Location = New Point(1541, 105)
         BT_UpdateChanges.Margin = New Padding(3, 2, 3, 2)
         BT_UpdateChanges.Name = "BT_UpdateChanges"
         BT_UpdateChanges.Size = New Size(46, 34)
         BT_UpdateChanges.TabIndex = 23
         BT_UpdateChanges.UseVisualStyleBackColor = True
         ' 
+        ' GroupBox1
+        ' 
+        GroupBox1.Controls.Add(RB_SecondaryTank)
+        GroupBox1.Controls.Add(RB_MainTank)
+        GroupBox1.Location = New Point(21, 80)
+        GroupBox1.Name = "GroupBox1"
+        GroupBox1.Size = New Size(320, 59)
+        GroupBox1.TabIndex = 24
+        GroupBox1.TabStop = False
+        GroupBox1.Text = "Tanque"
+        ' 
+        ' RB_SecondaryTank
+        ' 
+        RB_SecondaryTank.AutoSize = True
+        RB_SecondaryTank.Location = New Point(173, 30)
+        RB_SecondaryTank.Name = "RB_SecondaryTank"
+        RB_SecondaryTank.Size = New Size(125, 19)
+        RB_SecondaryTank.TabIndex = 1
+        RB_SecondaryTank.Text = "Tanque Secundario"
+        RB_SecondaryTank.UseVisualStyleBackColor = True
+        ' 
+        ' RB_MainTank
+        ' 
+        RB_MainTank.AutoSize = True
+        RB_MainTank.Checked = True
+        RB_MainTank.Location = New Point(12, 30)
+        RB_MainTank.Name = "RB_MainTank"
+        RB_MainTank.Size = New Size(112, 19)
+        RB_MainTank.TabIndex = 0
+        RB_MainTank.TabStop = True
+        RB_MainTank.Text = "Tanque Principal"
+        RB_MainTank.UseVisualStyleBackColor = True
+        ' 
         ' OP_CaptureRecords
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.ButtonHighlight
-        ClientSize = New Size(1615, 566)
+        ClientSize = New Size(1615, 583)
+        Controls.Add(GroupBox1)
         Controls.Add(BT_UpdateChanges)
         Controls.Add(GB_DisplayData)
         Controls.Add(GB_CaptureData)
@@ -453,6 +491,8 @@ Partial Class OP_CaptureRecords
         GB_CaptureData.PerformLayout()
         GB_DisplayData.ResumeLayout(False)
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).EndInit()
+        GroupBox1.ResumeLayout(False)
+        GroupBox1.PerformLayout()
         ResumeLayout(False)
     End Sub
 
@@ -489,4 +529,7 @@ Partial Class OP_CaptureRecords
     Friend WithEvents BT_UpdateChanges As Button
     Friend WithEvents LB_LastLitersCounter As Label
     Friend WithEvents BT_Refresh As Button
+    Friend WithEvents GroupBox1 As GroupBox
+    Friend WithEvents RB_SecondaryTank As RadioButton
+    Friend WithEvents RB_MainTank As RadioButton
 End Class

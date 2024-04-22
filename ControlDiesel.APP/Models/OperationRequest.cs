@@ -20,5 +20,6 @@ namespace ControlDiesel.APP.Models
         public decimal CurrentCount { get; set; }
         public string MeasureUnit { get; set; }
         public decimal CountLiters { get; set; }
+        public bool IsMainTank { get; set; }
     }
 }

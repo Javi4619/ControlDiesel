@@ -5,14 +5,21 @@
              xmlns:model="clr-namespace:ControlDiesel.APP.Models"
              xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
              xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
+             xmlns:syncfusion="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
              x:Class="ControlDiesel.APP.MainPage" 
              x:DataType="vm:MainPageViewModel"
              Title="Captura de información"
              BackgroundColor="{StaticResource White}"
              >
+    <ContentPage.Resources>
+        <syncfusion:SfRadioGroupKey x:Key="tanque"/>
+    </ContentPage.Resources>
     <Grid Padding="15">
         <ScrollView>
             <VerticalStackLayout Spacing="5">
+                <syncfusion:SfRadioButton Text="Tanque principal" IsChecked="{Binding IsMainTank}" GroupKey="{StaticResource tanque}"/>
+                <syncfusion:SfRadioButton Text="Tanque Secundario" IsChecked="{Binding IsSecondaryTank}" GroupKey="{StaticResource tanque}"/>
+                
                 <inputLayout:SfTextInputLayout Hint="Operadores" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" HasError="{Binding HasErrorOperator}" ErrorText="Es requerido">
                     <editors:SfComboBox ItemsSource="{Binding Operators}" SelectedItem="{Binding SelectedOperator}" DisplayMemberPath="Name" TextMemberPath="Name" />
                     <inputLayout:SfTextInputLayout.ErrorLabelStyle>
@@ -42,7 +49,7 @@
                             <Label.FormattedText>
                                 <FormattedString>
                                     <Span Text="Último cuenta litros: " TextColor="Black"/>
-                                    <Span Text="{Binding SelectedMachine.LastRegister.Reccolit, StringFormat='{0:N2}' }" TextColor="Black"/>
+                                    <Span Text="{Binding LastCounterLitersCurrentTank, StringFormat='{0:N2}' }" TextColor="Black"/>
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
@@ -50,16 +57,16 @@
                             <Label.FormattedText>
                                 <FormattedString>
                                     <Span Text="Litros restantes en pipa: " TextColor="Black"/>
-                                    <Span Text="{Binding TankInformation.Tankbala, StringFormat='{0:N2}' }" TextColor="Black"/>
+                                    <Span Text="{Binding BalanceCurrentTank, StringFormat='{0:N2}' }" TextColor="Black"/>
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
                         <Label Grid.Row="4" TextColor="Black">
                             <Label.FormattedText>
                                 <FormattedString>
-                                    <Span Text="{Binding SelectedMachine.ContName}" TextColor="Black"/>
+                                    <Span Text="{Binding SelectedMachine.ContName, StringFormat='Último valor en {0}'}" TextColor="Black"/>
                                     <Span Text=": " TextColor="Black"/>
-                                    <Span Text="{Binding SelectedMachine.Counter, StringFormat='{0:N2}' }" TextColor="Black"/>
+                                    <Span Text="{Binding LastCounterMachine, StringFormat='{0:N2}' }" TextColor="Black"/>
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
@@ -69,7 +76,7 @@
                 <Label Text="Captura de información" TextColor="Black" FontAttributes="Bold" FontSize="17" />
                 <BoxView HeightRequest="1" HorizontalOptions="Fill" BackgroundColor="{StaticResource Gray100}" />
 
-                <inputLayout:SfTextInputLayout Hint="{Binding SelectedMachine.ContName}" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentMeasure}" ErrorText="Es requerido" IsEnabled="{Binding IsEnableCurrentMeasure}">
+                <inputLayout:SfTextInputLayout Hint="{Binding SelectedMachine.ContName, StringFormat='Valor actual de {0}'}" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentMeasure}" ErrorText="Es requerido" IsEnabled="{Binding IsEnableCurrentMeasure}">
                     <Entry HeightRequest="50" Text="{Binding CurrentMeasure}" Keyboard="Numeric" TextColor="Black" IsReadOnly="{Binding IsReadOnly}" />
                     <inputLayout:SfTextInputLayout.ErrorLabelStyle>
                         <inputLayout:LabelStyle TextColor="Red" />
@@ -83,7 +90,7 @@
                     </inputLayout:SfTextInputLayout.ErrorLabelStyle>
                 </inputLayout:SfTextInputLayout>
 
-                <inputLayout:SfTextInputLayout Hint="Cuenta Litros" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCounterLiters}" ErrorText="Es requerido">
+                <inputLayout:SfTextInputLayout Hint="Valor actual Cuenta Litros" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCounterLiters}" ErrorText="Es requerido">
                     <Entry HeightRequest="50" Text="{Binding CounterLiters}" Keyboard="Numeric" TextColor="Black" />
                     <inputLayout:SfTextInputLayout.ErrorLabelStyle>
                         <inputLayout:LabelStyle TextColor="Red" />

@@ -243,38 +243,12 @@ Public Class OP_CaptureRecords
     End Sub
 
     Private Sub DisplayRecords()
+        Dim records As DataTable = ConsumptionRecord.GetConsupmtionRecords(RB_MainTank.Checked)
         DGV_DisplayData.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells
         DGV_DisplayData.AutoResizeColumns()
         DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-        DGV_DisplayData.DataSource = ConsumptionRecord.GetConsupmtionRecords()
-        DGV_DisplayData.Columns(0).ReadOnly = True
-        DGV_DisplayData.Columns(1).ReadOnly = True
-        DGV_DisplayData.Columns(2).ReadOnly = True
-        DGV_DisplayData.Columns(3).ReadOnly = True
-        DGV_DisplayData.Columns(4).ReadOnly = True
-        'DGV_DisplayData.Columns(6).ReadOnly = True
-        DGV_DisplayData.Columns(8).ReadOnly = True
-        DGV_DisplayData.Columns(9).ReadOnly = True
-        'DGV_DisplayData.Columns(14).ReadOnly = True
-        'DGV_DisplayData.Columns(15).ReadOnly = True
+        DGV_DisplayData.DataSource = records
 
-        DGV_DisplayData.Columns(0).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(1).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(2).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(3).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(4).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(5).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(6).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(7).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(8).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(9).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(10).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(11).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(12).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(13).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(14).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(15).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(16).SortMode = DataGridViewColumnSortMode.NotSortable
 
     End Sub
 
@@ -526,5 +500,40 @@ Public Class OP_CaptureRecords
 
     Private Sub GB_CaptureData_Enter(sender As Object, e As EventArgs) Handles GB_CaptureData.Enter
 
+    End Sub
+
+    Private Sub RB_MainTank_CheckedChanged(sender As Object, e As EventArgs) Handles RB_MainTank.CheckedChanged
+        InitializationOfFields()
+    End Sub
+
+    Private Sub DGV_DisplayData_DataBindingComplete(sender As Object, e As DataGridViewBindingCompleteEventArgs) Handles DGV_DisplayData.DataBindingComplete
+        DGV_DisplayData.Columns(0).ReadOnly = True
+        DGV_DisplayData.Columns(1).ReadOnly = True
+        DGV_DisplayData.Columns(2).ReadOnly = True
+        DGV_DisplayData.Columns(3).ReadOnly = True
+        DGV_DisplayData.Columns(4).ReadOnly = True
+        'DGV_DisplayData.Columns(6).ReadOnly = True
+        DGV_DisplayData.Columns(8).ReadOnly = True
+        DGV_DisplayData.Columns(9).ReadOnly = True
+        'DGV_DisplayData.Columns(14).ReadOnly = True
+        'DGV_DisplayData.Columns(15).ReadOnly = True
+
+        DGV_DisplayData.Columns(0).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(1).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(2).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(3).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(4).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(5).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(6).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(7).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(8).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(9).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(10).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(11).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(12).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(13).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(14).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(15).SortMode = DataGridViewColumnSortMode.NotSortable
+        DGV_DisplayData.Columns(16).SortMode = DataGridViewColumnSortMode.NotSortable
     End Sub
 End Class

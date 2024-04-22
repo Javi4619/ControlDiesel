@@ -51,4 +51,7 @@ public partial class MdMachine
     [StringLength(1)]
     [Unicode(false)]
     public string? Counterx { get; set; }
+
+	[Column("BALANCE", TypeName = "decimal(18, 2)")]
+	public decimal? Balance { get; set; }
 }

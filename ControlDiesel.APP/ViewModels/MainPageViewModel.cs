@@ -81,7 +81,32 @@ namespace ControlDiesel.APP.ViewModels
         [ObservableProperty]
         private bool isEnableCurrentMeasure;
 
-        partial void OnSelectedMachineChanged(Machine value)
+        [ObservableProperty]
+        private bool isMainTank;
+
+		[ObservableProperty]
+		private bool isSecondaryTank;
+
+        [ObservableProperty]
+        private decimal balanceCurrentTank;
+
+        [ObservableProperty]
+        private decimal lastCounterLitersCurrentTank;
+
+        [ObservableProperty]
+        private decimal lastCounterMachine;
+
+        partial void OnSelectedMachineChanging(Machine value)
+        {
+			if (value != null && value.ContId.Equals(3) && IsSecondaryTank)
+			{
+				ShowSnackBarMessage("No puede seleccionar este equipo cuando tiene marcado tanque secundario.", true, 8);
+                value = null;
+                return;
+			}
+		}
+
+		partial void OnSelectedMachineChanged(Machine value)
         {
             ShowFields = value != null;
             CurrentMeasure = null;
@@ -91,9 +116,31 @@ namespace ControlDiesel.APP.ViewModels
                 CurrentMeasure = 0;
             }
             IsEnableCurrentMeasure = !IsReadOnly;
+            if (value != null)
+            {
+                BalanceCurrentTank = IsMainTank ? TankInformation.Tankbala.GetValueOrDefault() : Machines.Where(w => w.ContId.Equals(3)).Select(s => s.Balance).FirstOrDefault();
+                LastCounterLitersCurrentTank = IsMainTank ? value.LastRegister.Reccolit.GetValueOrDefault() : Machines.Where(w => w.ContId.Equals(3)).Select(s => s.Counter).FirstOrDefault();
+                LastCounterMachine = IsMainTank && value.ContId != 3 ? value.Counter : value.LastRegister.Reccount.GetValueOrDefault();
+            }
+		}
+
+		partial void OnIsMainTankChanged(bool value)
+        {
+            if(value)
+            {
+                LoadData();
+            }
         }
 
-        public ICommand SaveRegisterCommand { get; }
+		partial void OnIsSecondaryTankChanged(bool value)
+		{
+			if (value)
+			{
+				LoadData();
+			}
+		}
+
+		public ICommand SaveRegisterCommand { get; }
 
         public MainPageViewModel(INavigationService navigationService, ApiService apiService) : base(navigationService)
         {
@@ -102,6 +149,8 @@ namespace ControlDiesel.APP.ViewModels
             IsBusy = true;
             SaveRegisterCommand = new Command(async () => await PostData());
             IsEnabled = false;
+            IsMainTank = true;
+            BalanceCurrentTank = 0;
         }
 
         public override void OnNavigatedTo(INavigationParameters parameters)
@@ -118,13 +167,24 @@ namespace ControlDiesel.APP.ViewModels
             IsBusy = true;
             try
             {
-                var result = await _apiService.GetCatalogs();
+				SelectedOperator = null;
+				SelectedMachine = null;
+				CurrentMeasure = null;
+				LoadLiters = null;
+				CurrentTankLiters = null;
+				CounterLiters = null;
+                BalanceCurrentTank = 0;
+
+				var result = await _apiService.GetCatalogs();
                 if (result != null)
                 {
                     Operators = new ObservableCollection<Operator>(result.Operators);
                     Machines = new ObservableCollection<Machine>(result.Machines);
                     TankInformation = result.TankInformation;
-                    if(TankInformation == null || TankInformation.Tankbala == 0)
+
+					BalanceCurrentTank = IsMainTank ? TankInformation.Tankbala.GetValueOrDefault() : Machines.Where(w => w.ContId.Equals(3)).Select(s => s.Balance).FirstOrDefault();
+
+					if (BalanceCurrentTank == 0)
                     {
                         IsEnabled = false;
                         await ShowSnackBarMessage("No hay información de recargas por lo cual no se puede registrar consumos.", true, 20);
@@ -157,6 +217,12 @@ namespace ControlDiesel.APP.ViewModels
                 return;
             }
 
+            if(SelectedMachine.ContId.Equals(3) && IsSecondaryTank)
+            {
+				await ShowSnackBarMessage("No puede seleccionar este equipo cuando tiene marcado tanque secundario.", true, 8);
+                return;
+			}
+
             MessageLoading = "Guardando información...";
             IsBusy = true;
             try
@@ -175,15 +241,10 @@ namespace ControlDiesel.APP.ViewModels
                     CurrentCount = CurrentMeasure.Value,
                     Date = DateTime.Now.ToLocalTime(),
                     AfterCount =  TankInformation.Tankbala.Value,
+                    IsMainTank = IsMainTank,
                 };
                 var result = await _apiService.PostOperation(request);
                 await ShowSnackBarMessage("Se ha guardado correctamente");
-                SelectedOperator = null;
-                SelectedMachine = null;
-                CurrentMeasure = null;
-                LoadLiters = null;
-                CurrentTankLiters = null;
-                CounterLiters = null;
                 LoadData();
             }
             catch (Exception ex)
@@ -206,8 +267,8 @@ namespace ControlDiesel.APP.ViewModels
                 TextColor = Colors.White,
                 ActionButtonTextColor = Colors.White,
                 CornerRadius = new CornerRadius(10),
-                Font = Font.OfSize("Poppins-Light", 14, enableScaling: false),
-                ActionButtonFont = Font.OfSize("Poppins-SemiBold", 14, enableScaling: false),
+                Font = Font.OfSize("OpenSansRegular", 14, enableScaling: false),
+                ActionButtonFont = Font.OfSize("OpenSansSemibold", 14, enableScaling: false),
             };
 
             string text = message;
