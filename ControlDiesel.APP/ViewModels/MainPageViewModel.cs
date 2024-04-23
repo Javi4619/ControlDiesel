@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ControlDiesel.APP.Helpers;
 using ControlDiesel.APP.Models;
 using ControlDiesel.APP.Services;
 using DryIoc;
@@ -106,6 +107,11 @@ namespace ControlDiesel.APP.ViewModels
 			}
 		}
 
+		partial void OnIsSecondaryTankChanged(bool oldValue, bool newValue)
+		{
+            SettingsApp.IsMainTank = newValue;
+		}
+
 		partial void OnSelectedMachineChanged(Machine value)
         {
             ShowFields = value != null;
@@ -149,8 +155,9 @@ namespace ControlDiesel.APP.ViewModels
             IsBusy = true;
             SaveRegisterCommand = new Command(async () => await PostData());
             IsEnabled = false;
-            IsMainTank = true;
-            BalanceCurrentTank = 0;
+            IsSecondaryTank = SettingsApp.IsMainTank;
+            IsMainTank = !IsSecondaryTank;
+			BalanceCurrentTank = 0;
         }
 
         public override void OnNavigatedTo(INavigationParameters parameters)
