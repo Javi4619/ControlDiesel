@@ -1,121 +1,322 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:ControlDiesel.APP.ViewModels"
-             xmlns:model="clr-namespace:ControlDiesel.APP.Models"
-             xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
-             xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
-             xmlns:syncfusion="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
-             x:Class="ControlDiesel.APP.MainPage" 
-             x:DataType="vm:MainPageViewModel"
-             Title="Captura de información"
-             BackgroundColor="{StaticResource White}"
-             >
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:ControlDiesel.APP.ViewModels"
+    xmlns:model="clr-namespace:ControlDiesel.APP.Models"
+    xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
+    xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Core;assembly=Syncfusion.Maui.Core"
+    xmlns:syncfusion="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+    xmlns:conv="clr-namespace:ControlDiesel.APP.Converts"
+    xmlns:behaviors="clr-namespace:ControlDiesel.APP.Behaviors"
+    x:Class="ControlDiesel.APP.MainPage"
+    x:DataType="vm:MainPageViewModel"
+    Title="Captura de información"
+    BackgroundColor="{StaticResource White}">
+
     <ContentPage.Resources>
-        <syncfusion:SfRadioGroupKey x:Key="tanque"/>
+        <!-- Convertidor enum → texto de tanque -->
+        <conv:EnumToStringConverter x:Key="EnumToStringConverter" />
     </ContentPage.Resources>
-    <Grid Padding="15">
-        <ScrollView>
-            <VerticalStackLayout Spacing="5">
-                <syncfusion:SfRadioButton Text="Tanque principal" IsChecked="{Binding IsMainTank}" GroupKey="{StaticResource tanque}"/>
-                <syncfusion:SfRadioButton Text="Tanque Secundario" IsChecked="{Binding IsSecondaryTank}" GroupKey="{StaticResource tanque}"/>
-                
-                <inputLayout:SfTextInputLayout Hint="Operadores" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" HasError="{Binding HasErrorOperator}" ErrorText="Es requerido">
-                    <editors:SfComboBox ItemsSource="{Binding Operators}" SelectedItem="{Binding SelectedOperator}" DisplayMemberPath="Name" TextMemberPath="Name" />
-                    <inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                        <inputLayout:LabelStyle TextColor="Red" />
-                    </inputLayout:SfTextInputLayout.ErrorLabelStyle>
+
+    <Grid RowDefinitions="*" ColumnDefinitions="*">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="15" Spacing="20">
+
+                <!-- Tanque -->
+                <inputLayout:SfTextInputLayout Hint="Tanque" IsHintAlwaysFloated="True"
+                    ContainerType="Outlined" ContainerBackground="Transparent">
+                                <editors:SfComboBox
+                      ItemsSource="{Binding TankOptions}"
+                      SelectedItem="{Binding SelectedTankOption}"
+                      DisplayMemberPath="Name"
+                      TextMemberPath="Name"
+                      TextColor="Black"
+                      HorizontalOptions="FillAndExpand">
+                        <editors:SfComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="{x:Null}">
+                                <Label Text="{Binding Name}" Padding="4,8" TextColor="Black" BackgroundColor="White"/>
+                            </DataTemplate>
+                        </editors:SfComboBox.ItemTemplate>
+                    </editors:SfComboBox>
                 </inputLayout:SfTextInputLayout>
 
-                <inputLayout:SfTextInputLayout Hint="Maquinarias" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent"  HasError="{Binding HasErrorMachine}" ErrorText="Es requerido">
-                    <editors:SfComboBox ItemsSource="{Binding Machines}" SelectedItem="{Binding SelectedMachine}" DisplayMemberPath="Name" TextMemberPath="Name" />
-                    <inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                        <inputLayout:LabelStyle TextColor="Red" />
-                    </inputLayout:SfTextInputLayout.ErrorLabelStyle>
+
+                <!-- Operador -->
+                <inputLayout:SfTextInputLayout
+                    Hint="Operadores"
+                    IsHintAlwaysFloated="True"
+                    ContainerType="Outlined"
+                    ContainerBackground="Transparent"
+                    HasError="{Binding HasErrorOperator}"
+                    ErrorText="Es requerido">
+                    <editors:SfComboBox
+                        ItemsSource="{Binding Operators}"
+                        SelectedItem="{Binding SelectedOperator}"
+                        DisplayMemberPath="Name"
+                        TextMemberPath="Name"
+                        TextColor="Black"
+                        HorizontalOptions="FillAndExpand">
+                        <editors:SfComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="{x:Null}">
+                                <Label Text="{Binding Name}"
+                                       Padding="4,8"
+                                       TextColor="Black"
+                                       BackgroundColor="White"/>
+                            </DataTemplate>
+                        </editors:SfComboBox.ItemTemplate>
+                    </editors:SfComboBox>
                 </inputLayout:SfTextInputLayout>
 
-                <Frame Padding="15" IsVisible="{Binding }" BackgroundColor="{StaticResource Secondary}">
-                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                        <Label Text="Último registro" TextColor="Black" FontAttributes="Bold" FontSize="16" />
-                        <Label Grid.Row="1" TextColor="Black">
+                <!-- Tipo de máquina -->
+                <inputLayout:SfTextInputLayout
+                    Hint="Tipo de máquina"
+                    IsHintAlwaysFloated="True"
+                    ContainerType="Outlined"
+                    ContainerBackground="Transparent">
+                    <editors:SfComboBox
+                        ItemsSource="{Binding MachineTypes}"
+                        SelectedItem="{Binding SelectedMachineType}"
+                        DisplayMemberPath="Name"
+                        TextMemberPath="Name"
+                        TextColor="Black"
+                        HorizontalOptions="FillAndExpand">
+                        <editors:SfComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="{x:Null}">
+                                <Label Text="{Binding Name}"
+                                       Padding="4,8"
+                                       TextColor="Black"
+                                       BackgroundColor="White"/>
+                            </DataTemplate>
+                        </editors:SfComboBox.ItemTemplate>
+                    </editors:SfComboBox>
+                </inputLayout:SfTextInputLayout>
+
+                <!-- Maquinaria -->
+                <inputLayout:SfTextInputLayout
+                    Hint="Maquinarias"
+                    IsHintAlwaysFloated="True"
+                    ContainerType="Outlined"
+                    ContainerBackground="Transparent"
+                    HasError="{Binding HasErrorMachine}"
+                    ErrorText="Es requerido">
+                    <editors:SfComboBox
+                        ItemsSource="{Binding Machines}"
+                        SelectedItem="{Binding SelectedMachine}"
+                        DisplayMemberPath="Name"
+                        TextMemberPath="Name"
+                        TextColor="Black"
+                        HorizontalOptions="FillAndExpand">
+                        <editors:SfComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="{x:Null}">
+                                <Label Text="{Binding Name}"
+                                       Padding="4,8"
+                                       TextColor="Black"
+                                       BackgroundColor="White"/>
+                            </DataTemplate>
+                        </editors:SfComboBox.ItemTemplate>
+                    </editors:SfComboBox>
+                </inputLayout:SfTextInputLayout>
+
+                <!-- Último registro -->
+                <Frame
+                    Padding="15"
+                    IsVisible="{Binding ShowFields}"
+                    BackgroundColor="{StaticResource Secondary}"
+                    CornerRadius="8"
+                    HasShadow="True">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <Label Text="Último registro"
+                               FontAttributes="Bold"
+                               FontSize="16" />
+
+                        <Label Grid.Row="1" LineBreakMode="NoWrap">
                             <Label.FormattedText>
                                 <FormattedString>
-                                    <Span Text="Operador: " TextColor="Black"/>
-                                    <Span Text="{Binding SelectedMachine.LastOperatorName}" TextColor="Black"/>
+                                    <Span Text="Operador: " />
+                                    <Span Text="{Binding SelectedMachine.LastOperatorName}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
-                        <Label Grid.Row="2" TextColor="Black">
+
+                        <Label Grid.Row="2" LineBreakMode="NoWrap">
                             <Label.FormattedText>
                                 <FormattedString>
-                                    <Span Text="Último cuenta litros: " TextColor="Black"/>
-                                    <Span Text="{Binding LastCounterLitersCurrentTank, StringFormat='{0:N2}' }" TextColor="Black"/>
+                                    <Span Text="Último cuenta litros: " />
+                                    <Span Text="{Binding LastCounterLitersCurrentTank, StringFormat='{}{0:N2}'}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
-                        <Label Grid.Row="3" TextColor="Black">
+
+                        <Label Grid.Row="3" LineBreakMode="NoWrap">
                             <Label.FormattedText>
                                 <FormattedString>
-                                    <Span Text="Litros restantes en pipa: " TextColor="Black"/>
-                                    <Span Text="{Binding BalanceCurrentTank, StringFormat='{0:N2}' }" TextColor="Black"/>
+                                    <Span Text="Litros restantes en pipa: " />
+                                    <Span Text="{Binding BalanceCurrentTank, StringFormat='{}{0:N2}'}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
-                        <Label Grid.Row="4" TextColor="Black">
+
+                        <Label Grid.Row="4" LineBreakMode="NoWrap">
                             <Label.FormattedText>
                                 <FormattedString>
-                                    <Span Text="{Binding SelectedMachine.ContName, StringFormat='Último valor en {0}'}" TextColor="Black"/>
-                                    <Span Text=": " TextColor="Black"/>
-                                    <Span Text="{Binding LastCounterMachine, StringFormat='{0:N2}' }" TextColor="Black"/>
+                                    <Span Text="Último valor en " />
+                                    <Span Text="{Binding SelectedMachine.ContName}" />
+                                    <Span Text=":" />
+                                    <Span Text="{Binding LastCounterMachine, StringFormat='{}{0:N2}'}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
                     </Grid>
                 </Frame>
 
-                <Label Text="Captura de información" TextColor="Black" FontAttributes="Bold" FontSize="17" />
-                <BoxView HeightRequest="1" HorizontalOptions="Fill" BackgroundColor="{StaticResource Gray100}" />
+                <!-- Encabezado -->
+                <Label Text="Consumo"
+                       FontAttributes="Bold"
+                       FontSize="17" />
+                <BoxView HeightRequest="1"
+                         HorizontalOptions="FillAndExpand"
+                         BackgroundColor="{StaticResource Gray100}" />
 
-                <inputLayout:SfTextInputLayout Hint="{Binding SelectedMachine.ContName, StringFormat='Valor actual de {0}'}" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentMeasure}" ErrorText="Es requerido" IsEnabled="{Binding IsEnableCurrentMeasure}">
-                    <Entry HeightRequest="50" Text="{Binding CurrentMeasure}" Keyboard="Numeric" TextColor="Black" IsReadOnly="{Binding IsReadOnly}" />
-                    <inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                        <inputLayout:LabelStyle TextColor="Red" />
-                    </inputLayout:SfTextInputLayout.ErrorLabelStyle>
+                <!-- Datos de consumo -->
+                <Grid ColumnSpacing="10" ColumnDefinitions="*,*">
+                    <inputLayout:SfTextInputLayout
+                        Grid.Column="0"
+                        Hint="{Binding SelectedMachine.ContName, StringFormat='{}Valor actual de {0}'}"
+                        IsHintAlwaysFloated="True"
+                        ContainerType="Outlined"
+                        ContainerBackground="Transparent"
+                        InputViewPadding="5,4"
+                        HasError="{Binding HasErrorCurrentMeasure}"
+                        ErrorText="Es requerido"
+                        >
+                        <Entry Keyboard="Numeric">
+                            <Entry.Behaviors>
+                                <behaviors:EntryToDecimalBehavior TargetProperty="{Binding CurrentMeasure, Mode=TwoWay}" CultureName="es-MX"/>
+                            </Entry.Behaviors>
+                        </Entry>
+                    </inputLayout:SfTextInputLayout>
+
+                    <inputLayout:SfTextInputLayout
+                        Grid.Column="1"
+                        Hint="Litros cargados"
+                        IsHintAlwaysFloated="True"
+                        ContainerType="Outlined"
+                        ContainerBackground="Transparent"
+                        InputViewPadding="5,4"
+                        HasError="{Binding HasErrorLiters}"
+                        ErrorText="Es requerido">
+                        <Entry Keyboard="Numeric">
+                            <Entry.Behaviors>
+                                <behaviors:EntryToDecimalBehavior TargetProperty="{Binding LoadLiters, Mode=TwoWay}" CultureName="es-MX"/>
+                            </Entry.Behaviors>
+                        </Entry>
+                    </inputLayout:SfTextInputLayout>
+                </Grid>
+
+                <Grid ColumnSpacing="10" ColumnDefinitions="*,*">
+                    <inputLayout:SfTextInputLayout
+                        Grid.Column="0"
+                        Hint="Valor actual cuenta litros"
+                        IsHintAlwaysFloated="True"
+                        ContainerType="Outlined"
+                        ContainerBackground="Transparent"
+                        InputViewPadding="5,4"
+                        HasError="{Binding HasErrorCounterLiters}"
+                        ErrorText="Es requerido">
+                        <Entry Keyboard="Numeric">
+                            <Entry.Behaviors>
+                                <behaviors:EntryToDecimalBehavior TargetProperty="{Binding CounterLiters, Mode=TwoWay}" CultureName="es-MX"/>
+                            </Entry.Behaviors>
+                        </Entry>
+                        
+                    </inputLayout:SfTextInputLayout>
+
+                    <inputLayout:SfTextInputLayout
+                        Grid.Column="1"
+                        Hint="Litros en pipa"
+                        IsHintAlwaysFloated="True"
+                        ContainerType="Outlined"
+                        ContainerBackground="Transparent"
+                        InputViewPadding="5,4"
+                        HasError="{Binding HasErrorCurrentTankLiters}"
+                        ErrorText="Es requerido">
+                        <Entry Keyboard="Numeric">
+                            <Entry.Behaviors>
+                                <behaviors:EntryToDecimalBehavior TargetProperty="{Binding CurrentTankLiters, Mode=TwoWay}" CultureName="es-MX"/>
+                            </Entry.Behaviors>
+                        </Entry>
+                    </inputLayout:SfTextInputLayout>
+                </Grid>
+
+                <!-- Rendimiento x litro -->
+                <inputLayout:SfTextInputLayout
+                    Hint="Rendimiento x litro"
+                    IsHintAlwaysFloated="True"
+                    ContainerType="Outlined"
+                    ContainerBackground="Transparent"
+                    InputViewPadding="5,4"
+                    HasError="{Binding HasErrorPerformancePerLiter}"
+                    ErrorText="Es requerido y debe ser mayor a 0">
+                    <Entry
+                            HeightRequest="50"
+                            Text="{Binding PerformancePerLiter, Mode=OneWay, StringFormat='{}{0:N4}'}"
+                            IsReadOnly="True"
+                            IsEnabled="False"
+                            HorizontalOptions="FillAndExpand" />
                 </inputLayout:SfTextInputLayout>
 
-                <inputLayout:SfTextInputLayout Hint="Litros Cargados" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorLiters}" ErrorText="Es requerido">
-                    <Entry HeightRequest="50" Text="{Binding LoadLiters}" Keyboard="Numeric" TextColor="Black" />
-                    <inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                        <inputLayout:LabelStyle TextColor="Red" />
-                    </inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                </inputLayout:SfTextInputLayout>
+                <!-- Nota de cálculo (color seguro) -->
+                <Frame Padding="12" CornerRadius="8" BackgroundColor="{StaticResource Gray100}">
+                    <Label FontSize="12" TextColor="Black">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Cálculo sugerido: " FontAttributes="Bold"/>
+                                <Span Text="Si la unidad es " />
+                                <Span Text="Kilómetros" FontAttributes="Bold"/>
+                                <Span Text=", (Contador actual − Contador anterior) ÷ Litros cargados. " />
+                                <Span Text="Para otras unidades, la API aplica su fórmula equivalente."/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Frame>
 
-                <inputLayout:SfTextInputLayout Hint="Valor actual Cuenta Litros" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCounterLiters}" ErrorText="Es requerido">
-                    <Entry HeightRequest="50" Text="{Binding CounterLiters}" Keyboard="Numeric" TextColor="Black" />
-                    <inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                        <inputLayout:LabelStyle TextColor="Red" />
-                    </inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                </inputLayout:SfTextInputLayout>
+                <!-- Botón -->
+                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <Button
+                        Text="Limpiar"
+                        Command="{Binding ClearCommand}"
+                        WidthRequest="140"
+                        CornerRadius="8" />
 
-                <!--<inputLayout:SfTextInputLayout Hint="Litros en pipa" IsHintAlwaysFloated="True" ContainerType="Outlined" ContainerBackground="Transparent" InputViewPadding="5,4" HasError="{Binding HasErrorCurrentTankLiters}" ErrorText="Es requerido">
-                    <Entry HeightRequest="50" Text="{Binding CurrentTankLiters}" Keyboard="Numeric" TextColor="Black" />
-                    <inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                        <inputLayout:LabelStyle TextColor="Red" />
-                    </inputLayout:SfTextInputLayout.ErrorLabelStyle>
-                </inputLayout:SfTextInputLayout>-->
-
-                <Button Text="Registrar consumo" Command="{Binding SaveRegisterCommand}" IsEnabled="{Binding IsEnabled}"></Button>
+                    <Button
+                        Text="Registrar consumo"
+                        Command="{Binding SaveRegisterCommand}"
+                        IsEnabled="{Binding IsEnabled}"
+                        WidthRequest="200"
+                        CornerRadius="8" />
+                </HorizontalStackLayout>
 
             </VerticalStackLayout>
         </ScrollView>
 
-        <Grid BackgroundColor="White" IsVisible="{Binding IsBusy}">
-            <HorizontalStackLayout VerticalOptions="Center" HorizontalOptions="Fill">
-                <ActivityIndicator Color="{StaticResource Primary}" HeightRequest="35" WidthRequest="35" IsRunning="{Binding IsBusy}" ></ActivityIndicator>
-                <Label Text="{Binding MessageLoading}" Style="{StaticResource SubHeadline}" TextColor="Black" />
-            </HorizontalStackLayout>
+        <!-- Overlay de carga -->
+        <Grid
+            BackgroundColor="#80000000"
+            IsVisible="{Binding IsBusy}"
+            Grid.Row="0">
+            <VerticalStackLayout
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Spacing="10">
+                <ActivityIndicator
+                    IsRunning="{Binding IsBusy}"
+                    WidthRequest="40"
+                    HeightRequest="40" />
+                <Label
+                    Text="{Binding MessageLoading}"
+                    Style="{StaticResource SubHeadline}" />
+            </VerticalStackLayout>
         </Grid>
     </Grid>
-    
-
-</ContentPage>
+</ContentPage> 

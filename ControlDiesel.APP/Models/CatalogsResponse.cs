@@ -15,5 +15,7 @@ namespace ControlDiesel.APP.Models
         public List<Operator> Operators { get; set; }
         public List<Machine> Machines { get; set; }
         public TankInformation TankInformation { get; set; }
+
+        public List<MachineType> MachineType { get; set; } 
     }
 }

@@ -36,4 +36,11 @@ public partial class MdOperator
     [Column("OPSELAST")]
     [StringLength(30)]
     public string Opselast { get; set; } = null!;
+
+    /// <summary>
+    /// NickName
+    /// </summary>
+    [Column("NICKNAME")]
+    [StringLength(30)]
+    public string NickName { get; set; } = null!;
 }

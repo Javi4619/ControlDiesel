@@ -15,10 +15,21 @@ Public Class OP_CaptureRecords
 
     'IDs de items a modificar
     Private Shared ListofItems As New List(Of Integer)()
+    Public Enum TankOption As Byte
+        Principal = 1
+        Secundario = 2
+        Movil = 3
+    End Enum
 
     Private Sub OP_CaptureRecords_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        RB_MainTank.Tag = TankOption.Principal
+        RB_SecondaryTank.Tag = TankOption.Secundario
+        RBMovil.Tag = TankOption.Movil
+        RB_MainTank.Checked = True ' Valor por defecto
         InitializationOfFields()
     End Sub
+
+
 
     Private Sub CB_MachinesList_SelectedIndexChanged(sender As Object, e As EventArgs) Handles CB_MachinesList.SelectedIndexChanged
         Dim Items As String() = CB_MachinesList.SelectedItem.split(" - ")
@@ -242,15 +253,29 @@ Public Class OP_CaptureRecords
         End If
     End Sub
 
+
+
+    ''' <summary>
+    ''' obtenemos nuevo valor 
+    ''' </summary>
+    ''' <returns></returns>
+    Private Function GetSelectedOption() As TankOption
+        Dim rbs = New RadioButton() {RB_MainTank, RB_SecondaryTank, RBMovil}
+        Dim rbSel = rbs.FirstOrDefault(Function(r) r.Checked)
+        If rbSel Is Nothing OrElse rbSel.Tag Is Nothing Then Return TankOption.Principal
+        Return CType(rbSel.Tag, TankOption)
+    End Function
+
+
     Private Sub DisplayRecords()
-        Dim records As DataTable = ConsumptionRecord.GetConsupmtionRecords(RB_MainTank.Checked)
+    Dim opt As TankOption = GetSelectedOption()
+        Dim records As DataTable = ConsumptionRecord.GetConsupmtionRecords(opt)
+
         DGV_DisplayData.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells
-        DGV_DisplayData.AutoResizeColumns()
-        DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-        DGV_DisplayData.DataSource = records
-
-
-    End Sub
+    DGV_DisplayData.AutoResizeColumns()
+    DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
+    DGV_DisplayData.DataSource = records
+End Sub
 
     Private Sub InitializationOfFields()
         Dim ListOfMachines As DataTable = Machines.GetListOfMachines()

@@ -20,6 +20,12 @@ namespace ControlDiesel.APP.Models
         public decimal CurrentCount { get; set; }
         public string MeasureUnit { get; set; }
         public decimal CountLiters { get; set; }
-        public bool IsMainTank { get; set; }
+        /// <summary>
+        /// Identificador del tanque origen (1=Principal, 2=Secundario, 3=Móvil)
+        /// </summary>
+        public byte TankId { get; set; }
+
+        public decimal? PerformancePerLiter { get; set; } // RECPERF
+
     }
 }

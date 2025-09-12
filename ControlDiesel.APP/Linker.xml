@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<linker>
+  <!-- Tu app -->
+  <assembly fullname="ControlDiesel.APP" preserve="all" />
+
+  <!-- MAUI base (a veces necesario en .NET 9 si usas reflexión/XAML) -->
+  <assembly fullname="Microsoft.Maui" preserve="all" />
+  <assembly fullname="Microsoft.Maui.Controls" preserve="all" />
+  <assembly fullname="Microsoft.Maui.Controls.Compatibility" preserve="all" />
+
+  <!-- Prism + contenedor -->
+  <assembly fullname="Prism.DryIoc.Maui" preserve="all" />
+  <assembly fullname="Prism.Maui" preserve="all" />
+  <assembly fullname="Prism.Core" preserve="all" />
+  <assembly fullname="DryIoc" preserve="all" />
+
+  <!-- Toolkit / Syncfusion si los usas -->
+  <assembly fullname="CommunityToolkit.Maui" preserve="all" />
+  <assembly fullname="Syncfusion.Maui.Core" preserve="all" />
+  <assembly fullname="Syncfusion.Maui.Buttons" preserve="all" />
+  <assembly fullname="Syncfusion.Maui.Inputs" preserve="all" />
+</linker>

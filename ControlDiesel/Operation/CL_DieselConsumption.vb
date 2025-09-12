@@ -342,30 +342,33 @@ Public Class CL_DieselConsumption
         Return F_Resutl
     End Function
 
-    Public Function GetConsupmtionRecords(P_ISMAINTANK) As DataTable
+    Public Function GetConsupmtionRecords(ByVal P_ISMAINTANK As Byte) As DataTable
+        Dim QueryTable As New DataTable()
 
         Try
             DB_Command = New SqlCommand With {
             .CommandText = "SEL_CONSUMPTIONRECORDS",
             .CommandType = CommandType.StoredProcedure
-            }
+        }
 
             DB_Connection.Open()
             DB_Command.Connection = DB_Connection
-            DB_Command.Parameters.AddWithValue("ISMAINTANK", P_ISMAINTANK)
-            DB_Reader = DB_Command.ExecuteReader()
 
-            Dim QueryTable As New DataTable
+            ' tinyint en SQL Server = Byte en .NET
+            DB_Command.Parameters.Add("@ISMAINTANK", SqlDbType.TinyInt).Value = P_ISMAINTANK
+
+            DB_Reader = DB_Command.ExecuteReader()
             QueryTable.Load(DB_Reader)
-            DB_Reader.Close()
-            DB_Connection.Close()
 
             Return QueryTable
-        Catch ex As Exception
-            DB_Connection.Close()
-            MsgBox("Ocurrio el siguiente error: " & ex.Message & " GetConsupmtionRecords()")
-        End Try
 
+        Catch ex As Exception
+            ' Evita MsgBox en capa de datos; propaga o loguea
+            Throw
+        Finally
+            If DB_Reader IsNot Nothing AndAlso Not DB_Reader.IsClosed Then DB_Reader.Close()
+            If DB_Connection IsNot Nothing AndAlso DB_Connection.State <> ConnectionState.Closed Then DB_Connection.Close()
+        End Try
     End Function
 
     Public Function GetLastLitersCounter() As Decimal

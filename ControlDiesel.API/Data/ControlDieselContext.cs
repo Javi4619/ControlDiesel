@@ -86,17 +86,24 @@ public partial class ControlDieselContext : DbContext
 
         modelBuilder.Entity<OpRecordsOfLoad>(entity =>
         {
+           
+            entity.HasKey(e => e.Recid);
             entity.Property(e => e.Recid)
-                .ValueGeneratedNever()
+                .UseIdentityColumn()
+                .ValueGeneratedOnAdd()
                 .HasComment("Record ID");
+
+            entity.Property(e => e.IsMainTank)
+                .HasColumnName("ISMAINTANK")
+                .HasColumnType("bit")
+                .HasDefaultValueSql("((1))")
+                .ValueGeneratedOnAdd();
+
+        
             entity.Property(e => e.Machid).HasComment("Machine ID");
-            entity.Property(e => e.Machname)
-                .IsFixedLength()
-                .HasComment("Machine Name");
+            entity.Property(e => e.Machname).IsFixedLength().HasComment("Machine Name");
             entity.Property(e => e.Operid).HasComment("Operator ID");
-            entity.Property(e => e.Opername)
-                .IsFixedLength()
-                .HasComment("Operator Name");
+            entity.Property(e => e.Opername).IsFixedLength().HasComment("Operator Name");
             entity.Property(e => e.Reccheck).HasComment("Record check or validation");
             entity.Property(e => e.Reccolit).HasComment("Record counter of liters");
             entity.Property(e => e.Reccolol).HasComment("Record old counter of liters");
@@ -106,15 +113,11 @@ public partial class ControlDieselContext : DbContext
             entity.Property(e => e.Recdiffe).HasComment("Record difference");
             entity.Property(e => e.Recload).HasComment("Record Load Quantity");
             entity.Property(e => e.Recperf).HasComment("Record performance");
-            entity.Property(e => e.Recuom)
-                .IsFixedLength()
-                .HasComment("Record unit of measure");
+            entity.Property(e => e.Recuom).IsFixedLength().HasComment("Record unit of measure");
             entity.Property(e => e.Tankstat).HasComment("Tank status");
             entity.Property(e => e.Tankstol).HasComment("Tank status");
             entity.Property(e => e.Typeid).HasComment("Machine Type ID");
-            entity.Property(e => e.Typename)
-                .IsFixedLength()
-                .HasComment("Machine Type Name");
+            entity.Property(e => e.Typename).IsFixedLength().HasComment("Machine Type Name");
         });
 
         modelBuilder.Entity<OpTankInformation>(entity =>

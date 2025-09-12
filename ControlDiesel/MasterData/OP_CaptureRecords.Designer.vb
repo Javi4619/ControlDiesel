@@ -59,6 +59,7 @@ Partial Class OP_CaptureRecords
         GroupBox1 = New GroupBox()
         RB_SecondaryTank = New RadioButton()
         RB_MainTank = New RadioButton()
+        RBMovil = New RadioButton()
         CType(PB_MachinePicture, ComponentModel.ISupportInitialize).BeginInit()
         GB_CaptureData.SuspendLayout()
         GB_DisplayData.SuspendLayout()
@@ -306,7 +307,7 @@ Partial Class OP_CaptureRecords
         GB_CaptureData.Margin = New Padding(3, 2, 3, 2)
         GB_CaptureData.Name = "GB_CaptureData"
         GB_CaptureData.Padding = New Padding(3, 2, 3, 2)
-        GB_CaptureData.Size = New Size(1252, 40)
+        GB_CaptureData.Size = New Size(1269, 45)
         GB_CaptureData.TabIndex = 21
         GB_CaptureData.TabStop = False
         GB_CaptureData.Text = "Datos del consumo"
@@ -441,11 +442,12 @@ Partial Class OP_CaptureRecords
         ' 
         ' GroupBox1
         ' 
+        GroupBox1.Controls.Add(RBMovil)
         GroupBox1.Controls.Add(RB_SecondaryTank)
         GroupBox1.Controls.Add(RB_MainTank)
         GroupBox1.Location = New Point(21, 80)
         GroupBox1.Name = "GroupBox1"
-        GroupBox1.Size = New Size(320, 59)
+        GroupBox1.Size = New Size(473, 59)
         GroupBox1.TabIndex = 24
         GroupBox1.TabStop = False
         GroupBox1.Text = "Tanque"
@@ -471,6 +473,16 @@ Partial Class OP_CaptureRecords
         RB_MainTank.TabStop = True
         RB_MainTank.Text = "Tanque Principal"
         RB_MainTank.UseVisualStyleBackColor = True
+        ' 
+        ' RBMovil
+        ' 
+        RBMovil.AutoSize = True
+        RBMovil.Location = New Point(318, 30)
+        RBMovil.Name = "RBMovil"
+        RBMovil.Size = New Size(96, 19)
+        RBMovil.TabIndex = 2
+        RBMovil.Text = "Tanque Movil"
+        RBMovil.UseVisualStyleBackColor = True
         ' 
         ' OP_CaptureRecords
         ' 
@@ -532,4 +544,6 @@ Partial Class OP_CaptureRecords
     Friend WithEvents GroupBox1 As GroupBox
     Friend WithEvents RB_SecondaryTank As RadioButton
     Friend WithEvents RB_MainTank As RadioButton
+    Friend WithEvents RadioButton1 As RadioButton
+    Friend WithEvents RBMovil As RadioButton
 End Class
