@@ -7,6 +7,7 @@ Public Class CL_DieselConsumption
     Public DB_Connection As SqlConnection
     Public DB_Command As SqlCommand
     Public DB_Reader As SqlDataReader
+    Private ReadOnly _connString As String = ControlDiesel.My.MySettings.Default.ConnectionString
 
     Dim _RECID As Object
     Dim _RECDATE As Object
@@ -199,6 +200,8 @@ Public Class CL_DieselConsumption
         End Set
     End Property
 
+    Public Property TankID As Integer
+
     Sub New()
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
     End Sub
@@ -237,7 +240,7 @@ Public Class CL_DieselConsumption
             }
             DB_Connection.Open()
             DB_Command.Connection = DB_Connection
-            DB_Command.Parameters.AddWithValue("RECDATE", CDate(Date.Now))
+            DB_Command.Parameters.AddWithValue("RECDATE", _RECDATE)
             DB_Command.Parameters.AddWithValue("TYPEID", _TYPEID)
             DB_Command.Parameters.AddWithValue("TYPENAME", _TYPENAME)
             DB_Command.Parameters.AddWithValue("OPERID", _OPERID)
@@ -255,7 +258,7 @@ Public Class CL_DieselConsumption
             DB_Command.Parameters.AddWithValue("RECPERF", _RECPERF)
             DB_Command.Parameters.AddWithValue("TANKSTOL", _TANKSTOL)
             DB_Command.Parameters.AddWithValue("TANKSTAT", _TANKSTAT)
-
+            DB_Command.Parameters.AddWithValue("TankID", TankID)
             DB_Command.ExecuteNonQuery()
 
             DB_Connection.Close()
@@ -292,7 +295,7 @@ Public Class CL_DieselConsumption
             DB_Command.Parameters.AddWithValue("TANKSTOL", CDec(_TANKSTOL))
             DB_Command.Parameters.AddWithValue("TANKSTAT", CDec(_TANKSTAT))
             DB_Command.Parameters.AddWithValue("OPERNAME", _OPERNAME)
-
+            DB_Command.Parameters.AddWithValue("TankID", TankID)
             DB_Command.ExecuteNonQuery()
 
             DB_Connection.Close()
@@ -342,36 +345,71 @@ Public Class CL_DieselConsumption
         Return F_Resutl
     End Function
 
-    Public Function GetConsupmtionRecords(ByVal P_ISMAINTANK As Byte) As DataTable
-        Dim QueryTable As New DataTable()
+    Public Function GetConsumptionRecords() As DataTable
+        Dim dt As New DataTable()
 
-        Try
-            DB_Command = New SqlCommand With {
-            .CommandText = "SEL_CONSUMPTIONRECORDS",
-            .CommandType = CommandType.StoredProcedure
-        }
+        Dim sql As String =
+"SELECT  
+  COALESCE(NULLIF(CONCAT('', RECID), ''), 'sin dato')             AS [Folio],
+  COALESCE(NULLIF(CONCAT('', RECDATE), ''), 'sin dato')           AS [Fecha y hora],
+  COALESCE(NULLIF(CONCAT('', TYPEID), ''), 'sin dato')            AS [Tipo (ID)],
+  COALESCE(NULLIF(CONCAT('', TYPENAME), ''), 'sin dato')          AS [Tipo de evento],
+  COALESCE(NULLIF(CONCAT('', OPERID), ''), 'sin dato')            AS [Operador (ID)],
+  COALESCE(NULLIF(CONCAT('', OPERNAME), ''), 'sin dato')          AS [Nombre del operador],
+  COALESCE(NULLIF(CONCAT('', MACHID), ''), 'sin dato')            AS [Máquina (ID)],
+  COALESCE(NULLIF(CONCAT('', MACHNAME), ''), 'sin dato')          AS [Nombre de la máquina],
+  COALESCE(NULLIF(CONCAT('', RECLOAD), ''), 'sin dato')           AS [Litros del evento],
+  COALESCE(NULLIF(CONCAT('', RECCOUNT), ''), 'sin dato')          AS [Contador actual],
+  COALESCE(NULLIF(CONCAT('', RECCOLOL), ''), 'sin dato')          AS [Contador litros anterior],
+  COALESCE(NULLIF(CONCAT('', RECCOLIT), ''), 'sin dato')          AS [Contador litros actual],
+  CASE 
+    WHEN RECCHECK IS NULL THEN 'sin dato'
+    WHEN RECCHECK = 1     THEN 'Sí'
+    WHEN RECCHECK = 0     THEN 'No'
+    ELSE COALESCE(NULLIF(CONCAT('', RECCHECK), ''), 'sin dato')
+  END                                                             AS [Registro validado],
+  COALESCE(NULLIF(CONCAT('', RECDIFFE), ''), 'sin dato')          AS [Diferencia registrada],
+  COALESCE(NULLIF(CONCAT('', RECPERF), ''), 'sin dato')           AS [Rendimiento reportado (bruto)],
+  COALESCE(NULLIF(CONCAT('', TANKSTOL), ''), 'sin dato')          AS [Stock del tanque],
+  COALESCE(NULLIF(CONCAT('', TANKSTAT), ''), 'sin dato')          AS [Estatus del tanque],
+  CASE 
+    WHEN ISMAINTANK IS NULL THEN 'sin dato'
+    WHEN ISMAINTANK = 1     THEN 'Tanque principal'
+    WHEN ISMAINTANK = 0     THEN 'Otro (secundario/móvil)'
+    ELSE COALESCE(NULLIF(CONCAT('', ISMAINTANK), ''), 'sin dato')
+  END                                                             AS [Tipo de tanque (flag)],
+  CASE 
+    WHEN TankID IS NULL THEN 'sin dato'
+    WHEN TankID = 1     THEN 'Principal'
+    WHEN TankID = 2     THEN 'Secundario'
+    WHEN TankID = 3     THEN 'Móvil'
+    ELSE COALESCE(NULLIF(CONCAT('', TankID), ''), 'sin dato')
+  END                                                             AS [Tanque (por ID)],
+  COALESCE(NULLIF(CONCAT('', CONTID), ''), 'sin dato')            AS [Control (ID)],
+  COALESCE(NULLIF(CONCAT('', UNITCODE), ''), 'sin dato')          AS [Unidad de medida],
+  COALESCE(NULLIF(CONCAT('', CATEGORY), ''), 'sin dato')          AS [Categoría de unidad],
+  COALESCE(NULLIF(CONCAT('', DeltaUnidad), ''), 'sin dato')       AS [Delta de unidad (km/hrs)],
+  COALESCE(NULLIF(CONCAT('', ConsumoEvento), ''), 'sin dato')     AS [Consumo del evento (L)],
+  COALESCE(NULLIF(CONCAT('', KmPorLitro), ''), 'sin dato')        AS [Rendimiento Km/L],
+  COALESCE(NULLIF(CONCAT('', L_100km), ''), 'sin dato')           AS [Consumo L/100 km],
+  COALESCE(NULLIF(CONCAT('', LitrosHora), ''), 'sin dato')        AS [Consumo L/hora],
+  COALESCE(NULLIF(CONCAT('', Rendimiento), ''), 'sin dato')       AS [Rendimiento genérico]
+FROM dbo.vOP_RecordsOfLoad_Calculado
+ORDER BY RECDATE ASC, RECID ASC;"
 
-            DB_Connection.Open()
-            DB_Command.Connection = DB_Connection
-
-            ' tinyint en SQL Server = Byte en .NET
-            DB_Command.Parameters.Add("@ISMAINTANK", SqlDbType.TinyInt).Value = P_ISMAINTANK
-
-            DB_Reader = DB_Command.ExecuteReader()
-            QueryTable.Load(DB_Reader)
-
-            Return QueryTable
-
-        Catch ex As Exception
-            ' Evita MsgBox en capa de datos; propaga o loguea
-            Throw
-        Finally
-            If DB_Reader IsNot Nothing AndAlso Not DB_Reader.IsClosed Then DB_Reader.Close()
-            If DB_Connection IsNot Nothing AndAlso DB_Connection.State <> ConnectionState.Closed Then DB_Connection.Close()
-        End Try
+        Using cn As New SqlConnection(_connString)
+            Using cmd As New SqlCommand(sql, cn)
+                Using da As New SqlDataAdapter(cmd)
+                    da.Fill(dt)
+                End Using
+            End Using
+        End Using
+        Return dt
     End Function
 
-    Public Function GetLastLitersCounter() As Decimal
+
+
+Public Function GetLastLitersCounter() As Decimal
         Dim LitersCounter As Decimal = 0.0
 
         Try
@@ -400,6 +438,35 @@ Public Class CL_DieselConsumption
         End Try
     End Function
 
+    Public Sub DeleteRecordOfConsumptionTransaction(conn As SqlConnection, tx As SqlTransaction, recid As Integer)
+        If conn Is Nothing Then Throw New ArgumentNullException(NameOf(conn))
+        If tx Is Nothing Then Throw New ArgumentNullException(NameOf(tx))
 
+        Const sql As String = "DELETE FROM OP_DieselConsumption WHERE RECID = @RECID;"
+
+        Using cmd As New SqlCommand(sql, conn, tx)
+            cmd.Parameters.Add("@RECID", SqlDbType.Int).Value = recid
+            Dim rows = cmd.ExecuteNonQuery()
+            If rows = 0 Then
+                Throw New InvalidOperationException($"No se encontró el registro RECID={recid} para eliminar.")
+            End If
+        End Using
+    End Sub
+
+
+    Public Sub DeleteRecordOfConsumption(connectionString As String, recid As Integer)
+        Using cn As New SqlConnection(connectionString)
+            cn.Open()
+            Using tx = cn.BeginTransaction()
+                Try
+                    DeleteRecordOfConsumptionTransaction(cn, tx, recid)
+                    tx.Commit()
+                Catch
+                    tx.Rollback()
+                    Throw
+                End Try
+            End Using
+        End Using
+    End Sub
 
 End Class

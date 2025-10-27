@@ -44,6 +44,7 @@
             TB_OperName.Text = selectedRow.Cells(3).Value.ToString()?.Trim()
             TB_OpLastName.Text = selectedRow.Cells(4).Value.ToString()?.Trim()
             TB_OpSelast.Text = selectedRow.Cells(5).Value.ToString()?.Trim()
+            txtNickN.Text = selectedRow.Cells(6).Value.ToString()?.Trim()
         ElseIf colName = "CBI_Delete" Then
             Dim result As DialogResult = MessageBox.Show("¿Desea eliminar este operador?", "Confirmación", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
             If result = DialogResult.Yes Then
@@ -65,7 +66,7 @@
         If TB_OperName.Text <> "" And TB_OpLastName.Text <> "" And TB_OpSelast.Text <> "" Then
             Dim message As String
             Dim idOperator As Integer = CInt(TB_ID.Text.ToString())
-            Dim recordOperator As New CL_Operators(TB_ID.Text, TB_OperName.Text, TB_OpLastName.Text, TB_OpSelast.Text)
+            Dim recordOperator As New CL_Operators(TB_ID.Text, TB_OperName.Text, TB_OpLastName.Text, TB_OpSelast.Text, txtNickN.Text)
             If idOperator = 0 Then
                 recordOperator.InsertRecordOfOperator()
                 message = "El operador fue agregado correctamente"

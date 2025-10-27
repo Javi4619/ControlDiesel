@@ -12,7 +12,7 @@ namespace ControlDiesel.APP.Services
         private HttpClient _httpClient;
 
         // PRODUCCIÓN
-        private const string BaseUrl = "https://localhost:7006/";
+        private const string BaseUrl = "https://calizaapi-dse3ehapeccfbwf8.canadacentral-01.azurewebsites.net/";
         // NGROK (testing)
         // private const string BaseUrl = "https://8801-45-188-76-84.ngrok-free.app/";
 

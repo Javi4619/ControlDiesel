@@ -1,4 +1,6 @@
-﻿Public Class MD_MachinesData
+﻿Imports ClosedXML.Excel
+
+Public Class MD_MachinesData
     Dim Machines As New CL_Machines
     Dim MachineTypes As New CL_MachineTypes
     Dim MachineControlTypes As New CL_MachineControlTypes
@@ -118,7 +120,7 @@
         If TB_MachineName.Text <> "" And CB_MachineControlType.SelectedIndex <> -1 And CB_MachineType.SelectedIndex <> -1 Then
             Dim message As String
             Dim id As Integer = CInt(TB_ID.Text.ToString())
-            Dim recordMachine As New CL_Machines(TB_ID.Text, TB_MachineName.Text, CB_MachineType.SelectedItem.ID, CB_MachineControlType.SelectedItem.ID, NUD_CurrentContador.Value, CB_CounterX.Checked)
+            Dim recordMachine As New CL_Machines(TB_ID.Text, TB_MachineName.Text, CB_MachineType.SelectedItem.ID, CB_MachineControlType.SelectedItem.ID, NUD_CurrentContador.Value, CB_CounterX.Checked, Num_METAX.Value)
             If id = 0 Then
                 recordMachine.InsertRecordOfMachine()
                 message = "La maquinaria fue agregada correctamente"
@@ -132,4 +134,89 @@
             MsgBox("Los campos nombre, tipo de maquinaria y tipo de control son obligatorios.")
         End If
     End Sub
+
+    Private Sub btnReport_Click(sender As Object, e As EventArgs) Handles btnReport.Click
+        If DGV_DisplayData Is Nothing OrElse DGV_DisplayData.Rows.Count = 0 Then
+            MessageBox.Show("No hay datos para exportar.", "Exportar", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+
+        Using sfd As New SaveFileDialog()
+            sfd.Title = "Exportar a Excel"
+            sfd.Filter = "Archivo de Excel (*.xlsx)|*.xlsx"
+            sfd.FileName = "MD_Machines_" & DateTime.Now.ToString("yyyyMMdd_HHmm") & ".xlsx"
+
+            If sfd.ShowDialog() = DialogResult.OK Then
+                Try
+                    ExportDataGridViewToXlsx(DGV_DisplayData, sfd.FileName)
+                    MessageBox.Show("Exportación completada.", "Excel", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Catch ex As Exception
+                    MessageBox.Show("Ocurrió un error al exportar: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                End Try
+            End If
+        End Using
+    End Sub
+
+    Private Sub ExportDataGridViewToXlsx(dgv As DataGridView, filePath As String)
+        Using wb As New ClosedXML.Excel.XLWorkbook()
+            Dim ws = wb.Worksheets.Add("MD_Machines")
+
+            ' ===== 1) ENCABEZADOS =====
+            Dim colIndex As Integer = 1
+            For Each col As DataGridViewColumn In dgv.Columns
+                ' Ignorar columnas invisibles o de imagen
+                If col.Visible AndAlso Not TypeOf col Is DataGridViewImageColumn Then
+                    ws.Cell(1, colIndex).Value = If(String.IsNullOrWhiteSpace(col.HeaderText), col.Name, col.HeaderText)
+                    colIndex += 1
+                End If
+            Next
+
+            ' ===== 2) FILAS =====
+            Dim rowIndex As Integer = 2
+            For Each row As DataGridViewRow In dgv.Rows
+                If Not row.IsNewRow Then
+                    colIndex = 1
+                    For Each col As DataGridViewColumn In dgv.Columns
+                        ' Ignorar columnas invisibles o de imagen
+                        If col.Visible AndAlso Not TypeOf col Is DataGridViewImageColumn Then
+                            Dim val = row.Cells(col.Index).Value
+                            If val Is Nothing Then
+                                ws.Cell(rowIndex, colIndex).Value = ""
+                            ElseIf TypeOf val Is Decimal OrElse TypeOf val Is Double OrElse TypeOf val Is Single Then
+                                ws.Cell(rowIndex, colIndex).Value = Convert.ToDouble(val)
+                                ws.Cell(rowIndex, colIndex).Style.NumberFormat.Format = "0.00"
+                            Else
+                                ws.Cell(rowIndex, colIndex).Value = val.ToString()
+                            End If
+                            colIndex += 1
+                        End If
+                    Next
+                    rowIndex += 1
+                End If
+            Next
+
+            ' ===== 3) ESTILOS =====
+            Dim lastCol As Integer = GetVisibleNonImageColumnCount(dgv)
+            If lastCol > 0 Then
+                Dim headerRange = ws.Range(1, 1, 1, lastCol)
+                headerRange.Style.Font.Bold = True
+                headerRange.Style.Fill.BackgroundColor = ClosedXML.Excel.XLColor.FromHtml("#f0f0f0")
+                headerRange.Style.Alignment.Horizontal = ClosedXML.Excel.XLAlignmentHorizontalValues.Center
+                ws.Columns(1, lastCol).AdjustToContents()
+            End If
+
+            ' ===== 4) TABLA Y GUARDADO =====
+            If lastCol > 0 AndAlso dgv.Rows.Count > 0 Then
+                Dim lastRow As Integer = dgv.Rows.Cast(Of DataGridViewRow)().Count(Function(r) Not r.IsNewRow) + 1
+                ws.Range(1, 1, lastRow, lastCol).CreateTable("MD_Machines_Table")
+            End If
+
+            wb.SaveAs(filePath)
+        End Using
+    End Sub
+
+    Private Function GetVisibleNonImageColumnCount(dgv As DataGridView) As Integer
+        Return dgv.Columns.Cast(Of DataGridViewColumn)().Count(Function(c) c.Visible AndAlso Not TypeOf c Is DataGridViewImageColumn)
+    End Function
+
 End Class

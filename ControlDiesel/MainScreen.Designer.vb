@@ -23,9 +23,6 @@ Partial Class MainScreen
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         MenuStrip1 = New MenuStrip()
-        SistemaToolStripMenuItem = New ToolStripMenuItem()
-        IngresarToolStripMenuItem = New ToolStripMenuItem()
-        SalirToolStripMenuItem = New ToolStripMenuItem()
         DatosMaestrosToolStripMenuItem = New ToolStripMenuItem()
         OperadoresToolStripMenuItem = New ToolStripMenuItem()
         DatosDeOperadoresToolStripMenuItem = New ToolStripMenuItem()
@@ -41,32 +38,13 @@ Partial Class MainScreen
         ' MenuStrip1
         ' 
         MenuStrip1.ImageScalingSize = New Size(20, 20)
-        MenuStrip1.Items.AddRange(New ToolStripItem() {SistemaToolStripMenuItem, DatosMaestrosToolStripMenuItem, OperaciónToolStripMenuItem})
+        MenuStrip1.Items.AddRange(New ToolStripItem() {DatosMaestrosToolStripMenuItem, OperaciónToolStripMenuItem})
         MenuStrip1.Location = New Point(0, 0)
         MenuStrip1.Name = "MenuStrip1"
         MenuStrip1.Padding = New Padding(5, 2, 0, 2)
         MenuStrip1.Size = New Size(1084, 24)
         MenuStrip1.TabIndex = 1
         MenuStrip1.Text = "MenuStrip1"
-        ' 
-        ' SistemaToolStripMenuItem
-        ' 
-        SistemaToolStripMenuItem.DropDownItems.AddRange(New ToolStripItem() {IngresarToolStripMenuItem, SalirToolStripMenuItem})
-        SistemaToolStripMenuItem.Name = "SistemaToolStripMenuItem"
-        SistemaToolStripMenuItem.Size = New Size(60, 20)
-        SistemaToolStripMenuItem.Text = "Sistema"
-        ' 
-        ' IngresarToolStripMenuItem
-        ' 
-        IngresarToolStripMenuItem.Name = "IngresarToolStripMenuItem"
-        IngresarToolStripMenuItem.Size = New Size(116, 22)
-        IngresarToolStripMenuItem.Text = "Ingresar"
-        ' 
-        ' SalirToolStripMenuItem
-        ' 
-        SalirToolStripMenuItem.Name = "SalirToolStripMenuItem"
-        SalirToolStripMenuItem.Size = New Size(116, 22)
-        SalirToolStripMenuItem.Text = "Salir..."
         ' 
         ' DatosMaestrosToolStripMenuItem
         ' 
@@ -147,9 +125,6 @@ Partial Class MainScreen
     End Sub
 
     Friend WithEvents MenuStrip1 As MenuStrip
-    Friend WithEvents SistemaToolStripMenuItem As ToolStripMenuItem
-    Friend WithEvents IngresarToolStripMenuItem As ToolStripMenuItem
-    Friend WithEvents SalirToolStripMenuItem As ToolStripMenuItem
     Friend WithEvents DatosMaestrosToolStripMenuItem As ToolStripMenuItem
     Friend WithEvents OperadoresToolStripMenuItem As ToolStripMenuItem
     Friend WithEvents DatosDeOperadoresToolStripMenuItem As ToolStripMenuItem

@@ -12,6 +12,16 @@ Public Class OP_CaptureRecords
     Dim G_CurrentCounter As Decimal = 0.0 'Kilometros/Horometro
     Dim G_CounterX As Char = ""
     Dim G_CurrentLitersCounter As Decimal = 0.0
+    Private _records As DataTable
+    Private _btnExportar As Button
+    Private _panelFiltros As FlowLayoutPanel
+    Private _dtpDesde As DateTimePicker
+    Private _dtpHasta As DateTimePicker
+    Private _cbTipo As ComboBox
+    Private _txtBuscar As TextBox
+    Private _btnFiltrar As Button
+    Private _btnLimpiar As Button
+    Private _btnEliminar As Button
 
     'IDs de items a modificar
     Private Shared ListofItems As New List(Of Integer)()
@@ -21,15 +31,116 @@ Public Class OP_CaptureRecords
         Movil = 3
     End Enum
 
+    Private _capturaCreada As Boolean = False
+
     Private Sub OP_CaptureRecords_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         RB_MainTank.Tag = TankOption.Principal
         RB_SecondaryTank.Tag = TankOption.Secundario
         RBMovil.Tag = TankOption.Movil
-        RB_MainTank.Checked = True ' Valor por defecto
+        RB_MainTank.Checked = True
+
+        CrearBarraDeFiltros()
+
+        _dtpDesde.Value = Date.Today.AddDays(-7)
+        _dtpHasta.Value = Date.Today
+
         InitializationOfFields()
+
+        ' Dock para ubicar el layout correctamente
+        GB_CaptureData.Dock = DockStyle.Bottom
+        GB_CaptureData.Height = 330
+        GB_CaptureData.Visible = True
+        GB_CaptureData.BringToFront()
+
+        DGV_DisplayData.Dock = DockStyle.Fill
+        DGV_DisplayData.SendToBack()
     End Sub
 
 
+
+    Private Sub CrearBarraDeFiltros()
+        _panelFiltros = New FlowLayoutPanel() With {
+        .Dock = DockStyle.Top,
+        .Height = 40,
+        .Padding = New Padding(8, 6, 8, 6),
+        .AutoSize = False,
+        .BackColor = Color.FromArgb(245, 245, 245),
+        .WrapContents = False
+    }
+
+        Dim lblDesde As New Label() With {.Text = "Desde:", .AutoSize = True, .Margin = New Padding(0, 10, 4, 0)}
+        _dtpDesde = New DateTimePicker() With {.Format = DateTimePickerFormat.Short, .Width = 110}
+        Dim lblHasta As New Label() With {.Text = "Hasta:", .AutoSize = True, .Margin = New Padding(12, 10, 4, 0)}
+        _dtpHasta = New DateTimePicker() With {.Format = DateTimePickerFormat.Short, .Width = 110}
+
+        Dim lblTipo As New Label() With {.Text = "Tipo:", .AutoSize = True, .Margin = New Padding(12, 10, 4, 0)}
+        _cbTipo = New ComboBox() With {.Width = 160, .DropDownStyle = ComboBoxStyle.DropDownList}
+        _cbTipo.Items.Add("(Todos)")
+        _cbTipo.SelectedIndex = 0
+
+        Dim lblBuscar As New Label() With {.Text = "Buscar:", .AutoSize = True, .Margin = New Padding(12, 10, 4, 0)}
+        _txtBuscar = New TextBox() With {.Width = 180}
+
+        _btnFiltrar = New Button() With {.Text = "Aplicar", .Width = 80, .Margin = New Padding(12, 6, 0, 0)}
+        _btnLimpiar = New Button() With {.Text = "Limpiar", .Width = 80, .Margin = New Padding(6, 6, 0, 0)}
+        _btnEliminar = New Button() With {.Text = "Eliminar seleccionados", .Width = 160, .Margin = New Padding(12, 6, 0, 0)}
+        _btnExportar = New Button() With {.Text = "Exportar", .Width = 90, .Margin = New Padding(6, 6, 0, 0)}
+
+
+        AddHandler _btnFiltrar.Click, AddressOf AplicarFiltro
+        AddHandler _btnLimpiar.Click, AddressOf LimpiarFiltro
+        AddHandler _btnEliminar.Click, AddressOf EliminarSeleccionados
+        AddHandler _btnExportar.Click, AddressOf ExportarAExcel_Click
+
+        Controls.Add(_panelFiltros)
+        _panelFiltros.BringToFront()
+
+        _panelFiltros.Controls.AddRange(New Control() {
+        lblDesde, _dtpDesde, lblHasta, _dtpHasta,
+        lblTipo, _cbTipo, lblBuscar, _txtBuscar, _btnFiltrar, _btnLimpiar, _btnEliminar, _btnExportar
+    })
+
+    End Sub
+    Private Sub ExportarAExcel_Click(sender As Object, e As EventArgs)
+        If DGV_DisplayData.DataSource Is Nothing Then
+            MessageBox.Show("No hay datos para exportar.", "Exportar", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+
+        ' Tomamos la vista (con filtros aplicados) y la convertimos a DataTable
+        Dim view As DataView = TryCast(DGV_DisplayData.DataSource, DataView)
+        Dim dt As DataTable
+        If view IsNot Nothing Then
+            dt = view.ToTable()
+        Else
+            ' Por si algún día enlazas directo el DataTable
+            dt = TryCast(DGV_DisplayData.DataSource, DataTable)
+            If dt Is Nothing Then
+                MessageBox.Show("Fuente de datos no soportada.", "Exportar", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+        End If
+
+        ' Diálogo guardar
+        Using sfd As New SaveFileDialog()
+            sfd.Title = "Exportar registros"
+            sfd.Filter = "Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv"
+            sfd.FileName = "consumos_" & DateTime.Now.ToString("yyyyMMdd_HHmm")
+            If sfd.ShowDialog() <> DialogResult.OK Then Return
+
+            Try
+                Dim ext = IO.Path.GetExtension(sfd.FileName).ToLowerInvariant()
+                If ext = ".xlsx" Then
+                    ExportToXlsx(dt, sfd.FileName) ' requiere ClosedXML
+                Else
+                    ExportToCsv(dt, sfd.FileName)  ' universal
+                End If
+                MessageBox.Show("Archivo exportado: " & sfd.FileName, "Exportar", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As Exception
+                MessageBox.Show("Error al exportar: " & ex.Message, "Exportar", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Using
+    End Sub
 
     Private Sub CB_MachinesList_SelectedIndexChanged(sender As Object, e As EventArgs) Handles CB_MachinesList.SelectedIndexChanged
         Dim Items As String() = CB_MachinesList.SelectedItem.split(" - ")
@@ -78,73 +189,44 @@ Public Class OP_CaptureRecords
         TankBalanceCheck()
     End Sub
 
-    Private Sub BT_SaveData_Click(sender As Object, e As EventArgs) Handles BT_SaveData.Click
-        Dim ConsumptionRecord As New CL_DieselConsumption
+    Private Sub ExportToXlsx(dt As DataTable, path As String)
+        Using wb As New ClosedXML.Excel.XLWorkbook()
+            Dim ws = wb.Worksheets.Add("Consumos")
+            ' Inserta la tabla con encabezados
+            ws.Cell(1, 1).InsertTable(dt, "Consumos", True)
 
-        If CB_MachinesList.SelectedIndex <> -1 Then
-            If CB_OperatorsList.SelectedIndex <> -1 Then
-                Dim SelectedMachine As String() = CB_MachinesList.SelectedItem.split(" - ")
-                Dim SelectedOperator As String() = CB_OperatorsList.SelectedItem.split(" - ")
+            ' Ajuste simple: auto-ajustar ancho columnas
+            ws.Columns().AdjustToContents()
 
-                If TB_CounterValue.Text <> "" And TB_LitersQuantity.Text <> "" And TB_CounterLiters.Text <> "" Then
-                    'Items(0) 'Machine ID
-                    Machines.MACHID = SelectedMachine(0)
-
-                    Dim MachineDetails As DataTable = Machines.GetMachineDetails()
-                    For Each SelectedMachineItem As Object In MachineDetails.Rows
-                        ConsumptionRecord.TYPEID = SelectedMachineItem(1)
-                        ConsumptionRecord.TYPENAME = SelectedMachineItem(3).ToString.Trim()
-                        ConsumptionRecord.OPERID = CInt(SelectedOperator(0))
-                        ConsumptionRecord.OPERNAME = SelectedOperator(1).ToString.Trim()
-                        ConsumptionRecord.MACHID = SelectedMachineItem(0)
-                        ConsumptionRecord.MACHNAME = SelectedMachineItem(2).ToString.Trim()
-                        ConsumptionRecord.RECLOAD = CDec(TB_LitersQuantity.Text.ToString)
-                        ConsumptionRecord.RECCOLOL = G_CurrentLitersCounter
-                        If G_CounterX = "X" Then
-                            ConsumptionRecord.RECCOOLD = CDec(G_CurrentCounter)
-                            ConsumptionRecord.RECCOUNT = CDec(TB_CounterValue.Text.ToString)
-                        Else
-                            ConsumptionRecord.RECCOOLD = 0.0
-                            ConsumptionRecord.RECCOUNT = 0.0
-                        End If
-                        If SelectedMachineItem(4) = 1 Then
-                            ConsumptionRecord.RECUOM = "KMS"
-                        Else
-                            ConsumptionRecord.RECUOM = "HRS"
-                        End If
-                        ConsumptionRecord.RECCOLIT = CDec(TB_CounterLiters.Text.ToString)
-                        ConsumptionRecord.RECCHECK = CDec(TB_ValueVerification.Text.ToString)
-                        ConsumptionRecord.RECDIFFE = CDec(TB_DifferenceValue.Text.ToString)
-                        ConsumptionRecord.RECPERF = CDec(TB_PerformanceValue.Text.ToString)
-                        ConsumptionRecord.TANKSTOL = CDec(TB_TankQuantity.Text.ToString)
-                        ConsumptionRecord.TANKSTAT = CDec(TB_TankQuantity.Text.ToString) - CDec(TB_LitersQuantity.Text)
-                        If ConsumptionRecord.InsertRecordOfConsumption() Then
-                            If CDec(TB_TankQuantity.Text) > 0 Then
-                                TankDielel.TANKBALA = CDec(TB_TankQuantity.Text) - CDec(TB_LitersQuantity.Text)
-                            Else
-                                TankDielel.TANKBALA = 0.0
-                            End If
-                            TankDielel.UpdateTankBalance()
-                            Machines.COUNTER = CDec(TB_CounterValue.Text)
-                            Machines.UpdateMachineCounter()
-                            Machines.LASTOPER = SelectedOperator(0)
-                            Machines.UpdateMachineOperator()
-                            InitializationOfFields()
-                        End If
-
-                        DisplayRecords()
-                    Next
-                Else
-                    MessageBox.Show("Verique que los campos hayan sido completados.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
-                End If
-            Else
-                MessageBox.Show("Seleccione un operador.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
-            End If
-        Else
-            MessageBox.Show("Seleccione una maquina.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
-        End If
-
+            wb.SaveAs(path)
+        End Using
     End Sub
+
+
+    Private Sub ExportToCsv(dt As DataTable, path As String)
+        Using sw As New IO.StreamWriter(path, False, System.Text.Encoding.UTF8)
+            ' Encabezados
+            Dim headers = dt.Columns.Cast(Of DataColumn)().
+            Select(Function(c) CsvEscape(c.ColumnName))
+            sw.WriteLine(String.Join(",", headers))
+
+            ' Filas
+            For Each r As DataRow In dt.Rows
+                Dim cells = dt.Columns.Cast(Of DataColumn)().
+                Select(Function(c) CsvEscape(If(r(c), "")))
+                sw.WriteLine(String.Join(",", cells))
+            Next
+        End Using
+    End Sub
+
+    Private Function CsvEscape(v As Object) As String
+        Dim s As String = If(v Is Nothing OrElse v Is DBNull.Value, "", v.ToString())
+        s = s.Replace("""", """""")            ' duplica comillas
+        If s.Contains(",") OrElse s.Contains("""") OrElse s.Contains(vbCr) OrElse s.Contains(vbLf) Then
+            s = """" & s & """"
+        End If
+        Return s
+    End Function
 
     ' Esta función filtra los caracteres permitidos en el TextBox
     Private Function FiltrarCaracteresNumericos(ByRef textBox As TextBox, ByVal e As KeyPressEventArgs) As Boolean
@@ -174,70 +256,117 @@ Public Class OP_CaptureRecords
         FiltrarCaracteresNumericos(DirectCast(sender, TextBox), e)
     End Sub
 
-    Private Sub TB_CounterLiters_Leave(sender As Object, e As EventArgs) Handles TB_CounterLiters.Leave
+    Private Function TryGetDec(tb As TextBox, ByRef result As Decimal) As Boolean
+        Return Decimal.TryParse(tb.Text,
+                            Globalization.NumberStyles.Number,
+                            Globalization.CultureInfo.CurrentCulture,
+                            result)
+    End Function
+    Private Function ValidarYCalcular(ByRef msgError As String) As Boolean
+        msgError = ""
 
-        'Realizar comprobación sumando litros cargados más último valor de cuenta litros y debe coincidir con valor de cuenta litros 
-        Dim Calculation As Decimal = 0.0
-        Dim PerformanceCalculation As Decimal = 0.0
+        PN_ColorIndicator.BackColor = Color.White
 
-        'Verificación de diferencias
-        'TB_CounterValue - Kilometraje/horometro
-        'TB_LitersQuantity - cantidad de litros cargados
-        'TB_CounterLiters - cuenta litros
+        Dim counterLiters As Decimal
+        Dim litersQty As Decimal
+        Dim counterValue As Decimal
 
-        If CDec(TB_CounterLiters.Text) > G_CurrentCounter Then
-            If TB_CounterValue.Text <> "" And TB_LitersQuantity.Text <> "" And TB_CounterLiters.Text <> "" Then
-                Dim Temp_LitersCounter As Decimal = ConsumptionRecord.GetLastLitersCounter()
-                'Cuenta litros inicial
-                If Temp_LitersCounter = 0.0 Then
-                    Temp_LitersCounter = TankDielel.GetFirstLitersCounter()
-                End If
+        If String.IsNullOrWhiteSpace(TB_CounterLiters.Text) _
+       OrElse Not TryGetDec(TB_CounterLiters, counterLiters) Then
+            msgError = "Ingresa un valor numérico en 'Cuenta litros'."
+            Return False
+        End If
 
-                'Cuenta litros capturado - último cuenta litros
-                Calculation = CDec(TB_CounterLiters.Text) - Temp_LitersCounter
+        If String.IsNullOrWhiteSpace(TB_LitersQuantity.Text) _
+       OrElse Not TryGetDec(TB_LitersQuantity, litersQty) Then
+            msgError = "Ingresa un valor numérico en 'Litros cargados'."
+            Return False
+        End If
 
-                'Si la carga no tiene diferencias
-                If Calculation = CDec(TB_LitersQuantity.Text) Then
-                    TB_DifferenceValue.Text = 0
-                    TB_ValueVerification.Text = Temp_LitersCounter
-                    PN_ColorIndicator.BackColor = Color.GreenYellow
-                Else
-                    'En caso de una diferencia se muestra
-                    TB_DifferenceValue.Text = CDec(TB_CounterLiters.Text) - (Temp_LitersCounter + CDec(TB_LitersQuantity.Text))
-                    TB_ValueVerification.Text = Temp_LitersCounter
-                    PN_ColorIndicator.BackColor = Color.Red
-                End If
+        Dim needCounter As Boolean = (G_CounterX = "X")
+        If needCounter Then
+            If String.IsNullOrWhiteSpace(TB_CounterValue.Text) _
+           OrElse Not TryGetDec(TB_CounterValue, counterValue) Then
+                msgError = "Ingresa un valor numérico en 'Horómetro/Kilometraje'."
+                Return False
             End If
+        Else
+            counterValue = 0D
+        End If
 
-            'Si funciona horometro/kilometraje
-            If G_CounterX = "X" Then
-                'Kilometros
-                If G_ControlType = 1 Then
-                    'Para kilómetros por litro = (km actual - km carga anterior )/ litros
-                    PerformanceCalculation = (CDec(TB_CounterValue.Text) - G_CurrentCounter) / CDec(TB_LitersQuantity.Text)
-                    TB_PerformanceValue.Text = PerformanceCalculation.ToString("###,###,###.##")
-                Else 'Horas
-                    'cuando son por horas son litros/hora = 200 litros /( horometro actual - horometro carga anterior )
-                    PerformanceCalculation = CDec(TB_LitersQuantity.Text) / (CDec(TB_CounterValue.Text) - G_CurrentCounter)
-                    TB_PerformanceValue.Text = PerformanceCalculation.ToString("###,###,###.##")
+        If litersQty <= 0D Then
+            msgError = "Los litros cargados deben ser mayores que 0."
+            Return False
+        End If
+
+        ' OJO: mantengo tu comparación original; si quieres compararla contra el último cuenta-litros, cambia esta regla.
+        If counterLiters <= G_CurrentCounter Then
+            msgError = "El contador actual debe ser mayor al registro anterior."
+            Return False
+        End If
+
+        ' ----- Cálculo de diferencias -----
+        Dim tempLitersCounter As Decimal = ConsumptionRecord.GetLastLitersCounter()
+        If tempLitersCounter = 0D Then tempLitersCounter = TankDielel.GetFirstLitersCounter()
+
+        Dim calculation As Decimal = counterLiters - tempLitersCounter
+
+        If calculation = litersQty Then
+            TB_DifferenceValue.Text = "0"
+            TB_ValueVerification.Text = tempLitersCounter.ToString("N2")
+            PN_ColorIndicator.BackColor = Color.GreenYellow
+        Else
+            Dim expected As Decimal = tempLitersCounter + litersQty
+            TB_DifferenceValue.Text = (counterLiters - expected).ToString("N2")
+            TB_ValueVerification.Text = tempLitersCounter.ToString("N2")
+            PN_ColorIndicator.BackColor = Color.Red
+        End If
+
+        ' ----- Cálculo de rendimiento -----
+        Dim performance As Decimal = 0D
+        If needCounter Then
+            If G_ControlType = 1 Then
+                ' Km/L
+                Dim delta As Decimal = counterValue - G_CurrentCounter
+                If delta > 0D AndAlso litersQty > 0D Then
+                    performance = delta / litersQty
+                Else
+                    performance = 0D
                 End If
             Else
-                PerformanceCalculation = 0.0
-                TB_PerformanceValue.Text = "0"
+                ' L/Hr
+                Dim delta As Decimal = counterValue - G_CurrentCounter
+                If delta > 0D Then
+                    performance = litersQty / delta
+                Else
+                    performance = 0D
+                End If
             End If
-
-            TankBalanceCheck()
-
-        Else
-            MessageBox.Show("El contador actual debe ser mayor al registro anterior.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End If
+
+        TB_PerformanceValue.Text = performance.ToString("N2")
+
+        ' Refresca semáforo del tanque
+        TankBalanceCheck()
+
+        Return True
+    End Function
+
+
+
+
+    Private Sub TB_CounterLiters_Leave(sender As Object, e As EventArgs) Handles TB_CounterLiters.Leave
+        Dim err As String = ""
+        ' No interrumpas al usuario con un MessageBox aquí; solo calcula si se puede
+        ValidarYCalcular(err)
     End Sub
+
 
     Private Sub TankBalanceCheck()
         Dim TankBalance As Decimal = 0.0
 
 
-        TankBalance = TankDielel.GetTankBalance()
+        TankBalance = TankDielel.GetTankBalance(1)
         If TankBalance = 0.0 Then
             TankBalance = TankDielel.GetTankLoadQuantity()
             TB_TankQuantity.Text = TankBalance.ToString("###,###,###.##")
@@ -267,15 +396,138 @@ Public Class OP_CaptureRecords
     End Function
 
 
-    Private Sub DisplayRecords()
-    Dim opt As TankOption = GetSelectedOption()
-        Dim records As DataTable = ConsumptionRecord.GetConsupmtionRecords(opt)
+    'Private Sub DisplayRecords()
+    '    Dim opt As TankOption = GetSelectedOption()
+    '    _records = ConsumptionRecord.GetConsumptionRecords()
 
-        DGV_DisplayData.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells
-    DGV_DisplayData.AutoResizeColumns()
-    DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-    DGV_DisplayData.DataSource = records
-End Sub
+    '    ' --- TRIM a todas las columnas string (muy importante por NCHAR) ---
+    '    For Each c As DataColumn In _records.Columns
+    '        If c.DataType Is GetType(String) Then
+    '            For Each r As DataRow In _records.Rows
+    '                If Not r.IsNull(c) Then r(c) = r(c).ToString().Trim()
+    '            Next
+    '        End If
+    '    Next
+
+    '    ' Habilitar edición en memoria
+    '    With _records.DefaultView
+    '        .AllowEdit = True
+    '        .AllowNew = False
+    '        .AllowDelete = True
+    '    End With
+
+    '    ' Todas editables menos la PK
+    '    For Each c As DataColumn In _records.Columns
+    '        c.ReadOnly = False
+    '    Next
+    '    If _records.Columns.Contains("RECID") Then _records.Columns("RECID").ReadOnly = True
+
+    '    ' Enlaza SIEMPRE a la DefaultView para que RowFilter afecte al grid
+    '    DGV_DisplayData.AutoGenerateColumns = True
+    '    DGV_DisplayData.DataSource = _records.DefaultView
+
+    '    ' Grid settings
+    '    DGV_DisplayData.ReadOnly = False
+    '    DGV_DisplayData.AllowUserToAddRows = False
+    '    DGV_DisplayData.AllowUserToDeleteRows = True
+    '    DGV_DisplayData.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2
+    '    DGV_DisplayData.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+    '    DGV_DisplayData.MultiSelect = True
+
+    '    DGV_DisplayData.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells
+    '    DGV_DisplayData.AutoResizeColumns()
+    '    DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
+
+    '    FormatoDecimales()
+
+    '    ' Rellenar combo de tipos si ya existe
+    '    If _cbTipo IsNot Nothing Then
+    '        _cbTipo.BeginUpdate()
+    '        _cbTipo.Items.Clear()
+    '        _cbTipo.Items.Add("(Todos)")
+    '        _cbTipo.SelectedIndex = 0
+    '        RellenarComboTipos()
+    '        _cbTipo.EndUpdate()
+    '    End If
+    'End Sub
+
+
+    Private Sub AplicarFiltro(sender As Object, e As EventArgs)
+        If _records Is Nothing OrElse _records.DefaultView Is Nothing Then
+            MessageBox.Show("No hay registros cargados para filtrar.", "Filtro", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+
+        Dim filtros As New List(Of String)
+
+        ' --- Filtro por rango de fechas ---
+        If _records.Columns.Contains("Fecha y hora") Then
+            Dim desde As Date = _dtpDesde.Value.Date
+            Dim hasta As Date = _dtpHasta.Value.Date
+
+            If hasta < desde Then
+                MessageBox.Show("La fecha 'Hasta' no puede ser menor que 'Desde'.", "Filtro", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            filtros.Add(String.Format("Fecha y hora >= #{0:MM/dd/yyyy}# AND Fecha y hora < #{1:MM/dd/yyyy}#", desde, hasta.AddDays(1)))
+        End If
+
+        ' --- Filtro por tipo ---
+        If _records.Columns.Contains("TYPENAME") AndAlso _cbTipo IsNot Nothing AndAlso _cbTipo.SelectedIndex > 0 Then
+            filtros.Add(String.Format("TYPENAME = '{0}'", EscaparRowFilter(_cbTipo.SelectedItem.ToString())))
+        End If
+
+        ' --- Filtro de texto libre ---
+        Dim q As String = If(_txtBuscar IsNot Nothing, _txtBuscar.Text.Trim(), "")
+        If q <> "" Then
+            Dim safeText = EscaparRowFilter(q)
+            Dim partes As New List(Of String)
+            If _records.Columns.Contains("MACHNAME") Then partes.Add(String.Format("MACHNAME LIKE '%{0}%'", safeText))
+            If _records.Columns.Contains("OPERNAME") Then partes.Add(String.Format("OPERNAME LIKE '%{0}%'", safeText))
+            If partes.Count > 0 Then filtros.Add("(" & String.Join(" OR ", partes) & ")")
+        End If
+
+        ' --- Aplicar los filtros ---
+        _records.DefaultView.RowFilter = String.Join(" AND ", filtros)
+
+        If filtros.Count > 0 Then
+            MessageBox.Show("Filtro aplicado (" & filtros.Count & " condición(es)).", "Filtro", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        Else
+            MessageBox.Show("Sin filtros activos. Mostrando todos los registros.", "Filtro", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        End If
+    End Sub
+
+
+
+
+    Private Sub LimpiarFiltro(sender As Object, e As EventArgs)
+        If _records Is Nothing OrElse _records.DefaultView Is Nothing Then Return
+
+        _records.DefaultView.RowFilter = ""
+
+        _txtBuscar.Text = ""
+        If _cbTipo IsNot Nothing Then _cbTipo.SelectedIndex = 0
+        _dtpDesde.Value = Date.Today.AddDays(-7)
+        _dtpHasta.Value = Date.Today
+
+        MessageBox.Show("Filtros limpiados. Mostrando todos los registros.", "Filtro", MessageBoxButtons.OK, MessageBoxIcon.Information)
+    End Sub
+
+
+    Private Function EscaparRowFilter(s As String) As String
+        Return s.Replace("[", "[[").Replace("]", "]]").Replace("*", "[*]").Replace("%", "[%]").Replace("'", "''")
+    End Function
+
+    Private Sub RellenarComboTipos()
+        If _records Is Nothing OrElse Not _records.Columns.Contains("TYPENAME") Then Return
+        Dim ya As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        For Each r As DataRow In _records.Rows
+            Dim t As String = If(TryCast(r("TYPENAME"), String), "").Trim()
+            If t <> "" AndAlso ya.Add(t) Then _cbTipo.Items.Add(t)
+        Next
+    End Sub
+
 
     Private Sub InitializationOfFields()
         Dim ListOfMachines As DataTable = Machines.GetListOfMachines()
@@ -323,7 +575,7 @@ End Sub
 
         TankBalanceCheck()
 
-        DisplayRecords()
+        'DisplayRecords()
     End Sub
 
     ' Función para agregar valores al arreglo
@@ -399,7 +651,7 @@ End Sub
                         DisplayedRow.Cells(16).Value 'OPERNAME
                         )
 
-                    TankDielel.TANKBALA = CDec(DGV_DisplayData.Rows(0).Cells(15).Value)
+                    TankDielel.TANKBALA = CDec(DisplayedRow.Cells(15).Value)
                     TankDielel.UpdateTankBalanceTransaction(MachineDetails.DB_Connection, transaction)
 
                     DisplayDisplayedRow.UpdateRecordOfConsumptionTransaction(MachineDetails.DB_Connection, transaction)
@@ -531,34 +783,178 @@ End Sub
         InitializationOfFields()
     End Sub
 
-    Private Sub DGV_DisplayData_DataBindingComplete(sender As Object, e As DataGridViewBindingCompleteEventArgs) Handles DGV_DisplayData.DataBindingComplete
-        DGV_DisplayData.Columns(0).ReadOnly = True
-        DGV_DisplayData.Columns(1).ReadOnly = True
-        DGV_DisplayData.Columns(2).ReadOnly = True
-        DGV_DisplayData.Columns(3).ReadOnly = True
-        DGV_DisplayData.Columns(4).ReadOnly = True
-        'DGV_DisplayData.Columns(6).ReadOnly = True
-        DGV_DisplayData.Columns(8).ReadOnly = True
-        DGV_DisplayData.Columns(9).ReadOnly = True
-        'DGV_DisplayData.Columns(14).ReadOnly = True
-        'DGV_DisplayData.Columns(15).ReadOnly = True
+    Private Sub DGV_DisplayData_DataBindingComplete(sender As Object, e As DataGridViewBindingCompleteEventArgs) _
+    Handles DGV_DisplayData.DataBindingComplete
 
-        DGV_DisplayData.Columns(0).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(1).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(2).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(3).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(4).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(5).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(6).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(7).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(8).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(9).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(10).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(11).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(12).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(13).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(14).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(15).SortMode = DataGridViewColumnSortMode.NotSortable
-        DGV_DisplayData.Columns(16).SortMode = DataGridViewColumnSortMode.NotSortable
+        For Each col As DataGridViewColumn In DGV_DisplayData.Columns
+            col.SortMode = DataGridViewColumnSortMode.NotSortable
+        Next
+
+
+        If DGV_DisplayData.Columns.Contains("RECID") Then
+            DGV_DisplayData.Columns("RECID").ReadOnly = True
+        End If
     End Sub
+
+    Private Sub DGV_DisplayData_DataError(sender As Object, e As DataGridViewDataErrorEventArgs) _
+    Handles DGV_DisplayData.DataError
+        e.ThrowException = False
+    End Sub
+
+    Private Sub FormatoDecimales()
+        Dim decCols As String() = {
+        "RECLOAD", "RECCOOLD", "RECCOUNT", "RECCOLOL", "RECCOLIT",
+        "RECCHECK", "RECDIFFE", "RECPERF", "TANKSTOL", "TANKSTAT"
+    }
+
+        For Each colName As String In decCols
+            If DGV_DisplayData.Columns.Contains(colName) Then
+                With DGV_DisplayData.Columns(colName).DefaultCellStyle
+                    .Format = "N2"
+                    .Alignment = DataGridViewContentAlignment.MiddleRight
+                End With
+            End If
+        Next
+    End Sub
+
+    Private Sub EliminarSeleccionados(sender As Object, e As EventArgs)
+        If DGV_DisplayData.SelectedRows.Count = 0 Then
+            MessageBox.Show("Selecciona al menos una fila.", "Eliminar", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Return
+        End If
+        If MessageBox.Show("¿Eliminar los registros seleccionados?", "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.No Then
+            Return
+        End If
+
+        Dim cm As New CL_Machines
+        cm.DB_Connection.Open()
+        Dim tx = cm.DB_Connection.BeginTransaction()
+
+        Try
+            Dim ids As New HashSet(Of Integer)
+            For Each r As DataGridViewRow In DGV_DisplayData.SelectedRows
+                If DGV_DisplayData.Columns.Contains("RECID") AndAlso r.Cells("RECID").Value IsNot Nothing Then
+                    Dim id As Integer = Convert.ToInt32(r.Cells("RECID").Value)
+                    If id > 0 Then ids.Add(id)
+                End If
+            Next
+
+            Dim consumo As New CL_DieselConsumption
+            For Each id In ids
+                consumo.DeleteRecordOfConsumptionTransaction(cm.DB_Connection, tx, id) ' <-- tu método DAL
+            Next
+
+            tx.Commit()
+            cm.DB_Connection.Close()
+
+            ' Quitar de la vista actual
+            For Each r As DataGridViewRow In DGV_DisplayData.SelectedRows
+                DGV_DisplayData.Rows.Remove(r)
+            Next
+
+            MessageBox.Show("Registros eliminados.", "Eliminar", MessageBoxButtons.OK, MessageBoxIcon.Information)
+
+        Catch ex As Exception
+            tx.Rollback()
+            cm.DB_Connection.Close()
+            MessageBox.Show("Error al eliminar: " & ex.Message, "Eliminar", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+
+
+    Private Sub BT_SaveData_Click(sender As Object, e As EventArgs) Handles BT_SaveData.Click
+        Dim ConsumptionRecord As New CL_DieselConsumption
+
+        Dim err As String = ""
+        If Not ValidarYCalcular(err) Then
+            MessageBox.Show(err, "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Exit Sub
+        End If
+
+        ' 2) (opcional) valida también selección de combos
+        If CB_MachinesList.SelectedIndex = -1 Then
+            MessageBox.Show("Seleccione una máquina.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Exit Sub
+        End If
+        If CB_OperatorsList.SelectedIndex = -1 Then
+            MessageBox.Show("Seleccione un operador.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Exit Sub
+        End If
+
+
+        If CB_MachinesList.SelectedIndex <> -1 Then
+            If CB_OperatorsList.SelectedIndex <> -1 Then
+                Dim SelectedMachine As String() = CB_MachinesList.SelectedItem.Split(" - ")
+                Dim SelectedOperator As String() = CB_OperatorsList.SelectedItem.Split(" - ")
+
+                If TB_CounterValue.Text <> "" AndAlso TB_LitersQuantity.Text <> "" AndAlso TB_CounterLiters.Text <> "" Then
+                    Machines.MACHID = SelectedMachine(0)
+
+                    Dim MachineDetails As DataTable = Machines.GetMachineDetails()
+                    For Each SelectedMachineItem As DataRow In MachineDetails.Rows
+                        ' --- Datos base ---
+                        ConsumptionRecord.RECDATE = _dtpFechaEvento.Value            ' <<< FECHA/HORA ELEGIDA
+                        ConsumptionRecord.TYPEID = CInt(SelectedMachineItem(1))
+                        ConsumptionRecord.TYPENAME = SelectedMachineItem(3).ToString().Trim()
+                        ConsumptionRecord.OPERID = CInt(SelectedOperator(0))
+                        ConsumptionRecord.OPERNAME = SelectedOperator(1).ToString().Trim()
+                        ConsumptionRecord.MACHID = CInt(SelectedMachineItem(0))
+                        ConsumptionRecord.MACHNAME = SelectedMachineItem(2).ToString().Trim()
+                        ConsumptionRecord.RECLOAD = CDec(TB_LitersQuantity.Text)
+                        ConsumptionRecord.RECCOLOL = G_CurrentLitersCounter
+
+                        If G_CounterX = "X" Then
+                            ConsumptionRecord.RECCOOLD = CDec(G_CurrentCounter)
+                            ConsumptionRecord.RECCOUNT = CDec(TB_CounterValue.Text)
+                        Else
+                            ConsumptionRecord.RECCOOLD = 0D
+                            ConsumptionRecord.RECCOUNT = 0D
+                        End If
+
+                        ConsumptionRecord.RECUOM = If(CInt(SelectedMachineItem(4)) = 1, "KMS", "HRS")
+
+                        ConsumptionRecord.RECCOLIT = CDec(TB_CounterLiters.Text)
+                        ConsumptionRecord.RECCHECK = CDec(TB_ValueVerification.Text)
+                        ConsumptionRecord.RECDIFFE = CDec(TB_DifferenceValue.Text)
+                        ConsumptionRecord.RECPERF = CDec(TB_PerformanceValue.Text)
+                        ConsumptionRecord.TANKSTOL = CDec(TB_TankQuantity.Text)
+                        ConsumptionRecord.TANKSTAT = CDec(TB_TankQuantity.Text) - CDec(TB_LitersQuantity.Text)
+
+                        ' --- TankID desde los radio buttons ---
+                        ConsumptionRecord.TankID = CInt(GetSelectedOption())         ' <<< 1, 2 o 3
+
+                        ' --- Guardar ---
+                        If ConsumptionRecord.InsertRecordOfConsumption() Then
+                            ' Actualizaciones relacionadas
+                            TankDielel.TANKBALA = Math.Max(0D, ConsumptionRecord.TANKSTAT)
+                            'TankDielel.UpdateTankBalance(1)
+
+                            Machines.COUNTER = If(G_CounterX = "X", CDec(TB_CounterValue.Text), 0D)
+                            Machines.UpdateMachineCounter()
+
+                            Machines.LASTOPER = SelectedOperator(0)
+                            Machines.UpdateMachineOperator()
+
+                            ' Limpia/Refresca
+                            InitializationOfFields()
+                            'DisplayRecords()
+                        Else
+                            MessageBox.Show("No se pudo insertar el registro.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                        End If
+                    Next
+
+                Else
+                    MessageBox.Show("Verifique que los campos hayan sido completados.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+                End If
+
+            Else
+                MessageBox.Show("Seleccione un operador.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+            End If
+        Else
+            MessageBox.Show("Seleccione una máquina.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+        End If
+    End Sub
+
+
 End Class

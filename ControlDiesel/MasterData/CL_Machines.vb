@@ -13,6 +13,7 @@ Public Class CL_Machines
     Dim _COUNTER As Object
     Dim _COUNTERX As Object
     Dim _LASTOPER As Object
+    Dim _METAX As Object
 
     Public Property MACHID As Object
         Get
@@ -77,11 +78,21 @@ Public Class CL_Machines
         End Set
     End Property
 
+    Public Property METAX As Object
+        Get
+            Return _METAX
+        End Get
+        Set(value As Object)
+            _METAX = value
+        End Set
+    End Property
+
+
     Sub New()
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
     End Sub
 
-    Sub New(P_MACHID, P_MACHNAME, P_TYPEID, P_CONTID, P_COUNTER, P_COUNTERX)
+    Sub New(P_MACHID, P_MACHNAME, P_TYPEID, P_CONTID, P_COUNTER, P_COUNTERX, P_METAX)
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
         MACHID = P_MACHID
         MACHNAME = P_MACHNAME
@@ -89,6 +100,7 @@ Public Class CL_Machines
         CONTID = P_CONTID
         COUNTER = P_COUNTER
         COUNTERX = P_COUNTERX
+        METAX = P_METAX
     End Sub
 
     Public Function GetListOfMachines() As DataTable
@@ -277,7 +289,7 @@ Public Class CL_Machines
             DB_Command.Parameters.AddWithValue("CONTID", _CONTID)
             DB_Command.Parameters.AddWithValue("COUNTER", _COUNTER)
             DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTERX)
-
+            DB_Command.Parameters.AddWithValue("METAX", _METAX)
             DB_Command.ExecuteNonQuery()
 
             DB_Connection.Close()
@@ -305,7 +317,7 @@ Public Class CL_Machines
             DB_Command.Parameters.AddWithValue("CONTID", _CONTID)
             DB_Command.Parameters.AddWithValue("COUNTER", _COUNTER)
             DB_Command.Parameters.AddWithValue("COUNTERX", _COUNTERX)
-
+            DB_Command.Parameters.AddWithValue("METAX", _METAX)
             DB_Command.ExecuteNonQuery()
 
             DB_Connection.Close()

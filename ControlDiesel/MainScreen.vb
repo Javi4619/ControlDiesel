@@ -4,8 +4,8 @@
     Private Sub RegistroDeConsumoToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles RegistroDeConsumoToolStripMenuItem.Click
         Dim OP_CaptureRecords = New OP_CaptureRecords
         If Not TheFormIsAlreadyLoaded(OP_CaptureRecords.Name) Then
-            OP_CaptureRecords.MdiParent = Me
-            OP_CaptureRecords.Show()
+            OP_CaptureRecordSimple.MdiParent = Me
+            OP_CaptureRecordSimple.Show()
         End If
 
     End Sub

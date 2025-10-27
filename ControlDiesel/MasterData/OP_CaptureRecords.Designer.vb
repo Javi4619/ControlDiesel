@@ -44,7 +44,13 @@ Partial Class OP_CaptureRecords
         LB_TankStatus = New Label()
         TB_TankQuantity = New TextBox()
         GB_CaptureData = New GroupBox()
+        Label1 = New Label()
+        _dtpFechaEvento = New DateTimePicker()
         BT_Refresh = New Button()
+        GroupBox1 = New GroupBox()
+        RBMovil = New RadioButton()
+        RB_SecondaryTank = New RadioButton()
+        RB_MainTank = New RadioButton()
         LB_LastLitersCounter = New Label()
         LB_CounterValue = New Label()
         LB_LastOperatorName = New Label()
@@ -56,15 +62,13 @@ Partial Class OP_CaptureRecords
         GB_DisplayData = New GroupBox()
         DGV_DisplayData = New DataGridView()
         BT_UpdateChanges = New Button()
-        GroupBox1 = New GroupBox()
-        RB_SecondaryTank = New RadioButton()
-        RB_MainTank = New RadioButton()
-        RBMovil = New RadioButton()
+        clEdit = New DataGridViewImageColumn()
+        clmEliminar = New DataGridViewImageColumn()
         CType(PB_MachinePicture, ComponentModel.ISupportInitialize).BeginInit()
         GB_CaptureData.SuspendLayout()
+        GroupBox1.SuspendLayout()
         GB_DisplayData.SuspendLayout()
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).BeginInit()
-        GroupBox1.SuspendLayout()
         SuspendLayout()
         ' 
         ' LB_SelectMachine
@@ -81,7 +85,7 @@ Partial Class OP_CaptureRecords
         ' 
         CB_MachinesList.Font = New Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point)
         CB_MachinesList.FormattingEnabled = True
-        CB_MachinesList.Location = New Point(130, 28)
+        CB_MachinesList.Location = New Point(124, 28)
         CB_MachinesList.Margin = New Padding(3, 2, 3, 2)
         CB_MachinesList.Name = "CB_MachinesList"
         CB_MachinesList.Size = New Size(232, 23)
@@ -274,7 +278,10 @@ Partial Class OP_CaptureRecords
         ' 
         ' GB_CaptureData
         ' 
+        GB_CaptureData.Controls.Add(Label1)
+        GB_CaptureData.Controls.Add(_dtpFechaEvento)
         GB_CaptureData.Controls.Add(BT_Refresh)
+        GB_CaptureData.Controls.Add(GroupBox1)
         GB_CaptureData.Controls.Add(LB_LastLitersCounter)
         GB_CaptureData.Controls.Add(LB_CounterValue)
         GB_CaptureData.Controls.Add(LB_LastOperatorName)
@@ -303,15 +310,32 @@ Partial Class OP_CaptureRecords
         GB_CaptureData.Controls.Add(TB_ValueVerification)
         GB_CaptureData.Controls.Add(TB_CounterLiters)
         GB_CaptureData.Controls.Add(LB_Verification)
-        GB_CaptureData.Location = New Point(18, 30)
+        GB_CaptureData.Location = New Point(21, 11)
         GB_CaptureData.Margin = New Padding(3, 2, 3, 2)
         GB_CaptureData.Name = "GB_CaptureData"
         GB_CaptureData.Padding = New Padding(3, 2, 3, 2)
-        GB_CaptureData.Size = New Size(1269, 45)
+        GB_CaptureData.Size = New Size(1307, 302)
         GB_CaptureData.TabIndex = 21
         GB_CaptureData.TabStop = False
         GB_CaptureData.Text = "Datos del consumo"
         GB_CaptureData.Visible = False
+        ' 
+        ' Label1
+        ' 
+        Label1.AutoSize = True
+        Label1.Font = New Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point)
+        Label1.Location = New Point(22, 158)
+        Label1.Name = "Label1"
+        Label1.Size = New Size(41, 15)
+        Label1.TabIndex = 30
+        Label1.Text = "Fecha:"
+        ' 
+        ' _dtpFechaEvento
+        ' 
+        _dtpFechaEvento.Location = New Point(110, 152)
+        _dtpFechaEvento.Name = "_dtpFechaEvento"
+        _dtpFechaEvento.Size = New Size(175, 23)
+        _dtpFechaEvento.TabIndex = 29
         ' 
         ' BT_Refresh
         ' 
@@ -322,6 +346,50 @@ Partial Class OP_CaptureRecords
         BT_Refresh.Size = New Size(33, 26)
         BT_Refresh.TabIndex = 28
         BT_Refresh.UseVisualStyleBackColor = True
+        ' 
+        ' GroupBox1
+        ' 
+        GroupBox1.Controls.Add(RBMovil)
+        GroupBox1.Controls.Add(RB_SecondaryTank)
+        GroupBox1.Controls.Add(RB_MainTank)
+        GroupBox1.Location = New Point(12, 226)
+        GroupBox1.Name = "GroupBox1"
+        GroupBox1.Size = New Size(658, 54)
+        GroupBox1.TabIndex = 24
+        GroupBox1.TabStop = False
+        GroupBox1.Text = "Tanque"
+        ' 
+        ' RBMovil
+        ' 
+        RBMovil.AutoSize = True
+        RBMovil.Location = New Point(318, 30)
+        RBMovil.Name = "RBMovil"
+        RBMovil.Size = New Size(96, 19)
+        RBMovil.TabIndex = 2
+        RBMovil.Text = "Tanque Movil"
+        RBMovil.UseVisualStyleBackColor = True
+        ' 
+        ' RB_SecondaryTank
+        ' 
+        RB_SecondaryTank.AutoSize = True
+        RB_SecondaryTank.Location = New Point(148, 30)
+        RB_SecondaryTank.Name = "RB_SecondaryTank"
+        RB_SecondaryTank.Size = New Size(125, 19)
+        RB_SecondaryTank.TabIndex = 1
+        RB_SecondaryTank.Text = "Tanque Secundario"
+        RB_SecondaryTank.UseVisualStyleBackColor = True
+        ' 
+        ' RB_MainTank
+        ' 
+        RB_MainTank.AutoSize = True
+        RB_MainTank.Checked = True
+        RB_MainTank.Location = New Point(30, 28)
+        RB_MainTank.Name = "RB_MainTank"
+        RB_MainTank.Size = New Size(112, 19)
+        RB_MainTank.TabIndex = 0
+        RB_MainTank.TabStop = True
+        RB_MainTank.Text = "Tanque Principal"
+        RB_MainTank.UseVisualStyleBackColor = True
         ' 
         ' LB_LastLitersCounter
         ' 
@@ -407,7 +475,7 @@ Partial Class OP_CaptureRecords
         ' GB_DisplayData
         ' 
         GB_DisplayData.Controls.Add(DGV_DisplayData)
-        GB_DisplayData.Location = New Point(18, 146)
+        GB_DisplayData.Location = New Point(12, 317)
         GB_DisplayData.Margin = New Padding(3, 2, 3, 2)
         GB_DisplayData.Name = "GB_DisplayData"
         GB_DisplayData.Padding = New Padding(3, 2, 3, 2)
@@ -421,6 +489,7 @@ Partial Class OP_CaptureRecords
         DGV_DisplayData.AllowUserToAddRows = False
         DGV_DisplayData.AllowUserToDeleteRows = False
         DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        DGV_DisplayData.Columns.AddRange(New DataGridViewColumn() {clEdit, clmEliminar})
         DGV_DisplayData.Dock = DockStyle.Fill
         DGV_DisplayData.Location = New Point(3, 18)
         DGV_DisplayData.Margin = New Padding(3, 2, 3, 2)
@@ -440,60 +509,32 @@ Partial Class OP_CaptureRecords
         BT_UpdateChanges.TabIndex = 23
         BT_UpdateChanges.UseVisualStyleBackColor = True
         ' 
-        ' GroupBox1
+        ' clEdit
         ' 
-        GroupBox1.Controls.Add(RBMovil)
-        GroupBox1.Controls.Add(RB_SecondaryTank)
-        GroupBox1.Controls.Add(RB_MainTank)
-        GroupBox1.Location = New Point(21, 80)
-        GroupBox1.Name = "GroupBox1"
-        GroupBox1.Size = New Size(473, 59)
-        GroupBox1.TabIndex = 24
-        GroupBox1.TabStop = False
-        GroupBox1.Text = "Tanque"
+        clEdit.HeaderText = "Editar "
+        clEdit.Image = My.Resources.Resources.edit
+        clEdit.Name = "clEdit"
+        clEdit.Resizable = DataGridViewTriState.True
+        clEdit.SortMode = DataGridViewColumnSortMode.Automatic
+        clEdit.ToolTipText = "Editar"
         ' 
-        ' RB_SecondaryTank
+        ' clmEliminar
         ' 
-        RB_SecondaryTank.AutoSize = True
-        RB_SecondaryTank.Location = New Point(173, 30)
-        RB_SecondaryTank.Name = "RB_SecondaryTank"
-        RB_SecondaryTank.Size = New Size(125, 19)
-        RB_SecondaryTank.TabIndex = 1
-        RB_SecondaryTank.Text = "Tanque Secundario"
-        RB_SecondaryTank.UseVisualStyleBackColor = True
-        ' 
-        ' RB_MainTank
-        ' 
-        RB_MainTank.AutoSize = True
-        RB_MainTank.Checked = True
-        RB_MainTank.Location = New Point(12, 30)
-        RB_MainTank.Name = "RB_MainTank"
-        RB_MainTank.Size = New Size(112, 19)
-        RB_MainTank.TabIndex = 0
-        RB_MainTank.TabStop = True
-        RB_MainTank.Text = "Tanque Principal"
-        RB_MainTank.UseVisualStyleBackColor = True
-        ' 
-        ' RBMovil
-        ' 
-        RBMovil.AutoSize = True
-        RBMovil.Location = New Point(318, 30)
-        RBMovil.Name = "RBMovil"
-        RBMovil.Size = New Size(96, 19)
-        RBMovil.TabIndex = 2
-        RBMovil.Text = "Tanque Movil"
-        RBMovil.UseVisualStyleBackColor = True
+        clmEliminar.HeaderText = "Eliminar"
+        clmEliminar.Image = My.Resources.Resources.delete
+        clmEliminar.Name = "clmEliminar"
+        clmEliminar.ToolTipText = "Eliminar"
         ' 
         ' OP_CaptureRecords
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
+        AutoScroll = True
         BackColor = SystemColors.ButtonHighlight
-        ClientSize = New Size(1615, 583)
-        Controls.Add(GroupBox1)
+        ClientSize = New Size(1615, 713)
+        Controls.Add(GB_CaptureData)
         Controls.Add(BT_UpdateChanges)
         Controls.Add(GB_DisplayData)
-        Controls.Add(GB_CaptureData)
         Margin = New Padding(3, 2, 3, 2)
         Name = "OP_CaptureRecords"
         Text = "Captura de consumos de diesel"
@@ -501,10 +542,10 @@ Partial Class OP_CaptureRecords
         CType(PB_MachinePicture, ComponentModel.ISupportInitialize).EndInit()
         GB_CaptureData.ResumeLayout(False)
         GB_CaptureData.PerformLayout()
-        GB_DisplayData.ResumeLayout(False)
-        CType(DGV_DisplayData, ComponentModel.ISupportInitialize).EndInit()
         GroupBox1.ResumeLayout(False)
         GroupBox1.PerformLayout()
+        GB_DisplayData.ResumeLayout(False)
+        CType(DGV_DisplayData, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 
@@ -546,4 +587,8 @@ Partial Class OP_CaptureRecords
     Friend WithEvents RB_MainTank As RadioButton
     Friend WithEvents RadioButton1 As RadioButton
     Friend WithEvents RBMovil As RadioButton
+    Friend WithEvents Label1 As Label
+    Friend WithEvents _dtpFechaEvento As DateTimePicker
+    Friend WithEvents clEdit As DataGridViewImageColumn
+    Friend WithEvents clmEliminar As DataGridViewImageColumn
 End Class

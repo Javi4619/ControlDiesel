@@ -11,6 +11,7 @@ Public Class CL_Operators
     Dim _OPERNAME As Object
     Dim _OPLASTNA As Object
     Dim _OPSELAST As Object
+    Dim _OPNICK As Object
 
     Public Property OPERID As Object
         Get
@@ -48,16 +49,26 @@ Public Class CL_Operators
         End Set
     End Property
 
+    Public Property OPNICK As String
+        Get
+            Return _OPNICK
+        End Get
+        Set(ByVal value As String)
+            _OPNICK = value
+        End Set
+    End Property
+
     Sub New()
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
     End Sub
 
-    Sub New(P_OPERID, P_OPERNAME, P_OPLASTNA, P_OPSELAST)
+    Sub New(P_OPERID, P_OPERNAME, P_OPLASTNA, P_OPSELAST, P_OPNICK)
         DB_Connection = New SqlConnection(My.Settings.ConnectionString)
         OPERID = P_OPERID
         OPERNAME = P_OPERNAME
         OPLASTNA = P_OPLASTNA
         OPSELAST = P_OPSELAST
+        OPNICK = P_OPNICK
     End Sub
 
     Public Function GetListOfOperators() As DataTable
@@ -99,7 +110,7 @@ Public Class CL_Operators
             DB_Command.Parameters.AddWithValue("OPERNAME", _OPERNAME)
             DB_Command.Parameters.AddWithValue("OPLASTNA", _OPLASTNA)
             DB_Command.Parameters.AddWithValue("OPSELAST", _OPSELAST)
-
+            DB_Command.Parameters.AddWithValue("OPNICKNAME", _OPNICK)
             DB_Command.ExecuteNonQuery()
 
             DB_Connection.Close()
@@ -125,7 +136,7 @@ Public Class CL_Operators
             DB_Command.Parameters.AddWithValue("OPERNAME", _OPERNAME)
             DB_Command.Parameters.AddWithValue("OPLASTNA", _OPLASTNA)
             DB_Command.Parameters.AddWithValue("OPSELAST", _OPSELAST)
-
+            DB_Command.Parameters.AddWithValue("OPNICKNAME", _OPNICK)
             DB_Command.ExecuteNonQuery()
 
             DB_Connection.Close()

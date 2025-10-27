@@ -214,18 +214,17 @@ namespace ControlDiesel.APP.ViewModels
             IsReadOnly = string.IsNullOrEmpty(value?.CounterX);
             IsEnableCurrentMeasure = !IsReadOnly;
 
-            if (value == null) return;
+            // 🔴 Clave: Valor actual cuenta litros manual, sin prefill
+            CounterLiters = null;
+            _counterLitersManualOverride = true; // evita que cualquier recálculo lo toque
 
-            // Prefill: si es editable, usar el contador actual; si es solo lectura, 0
-            CurrentMeasure = IsEnableCurrentMeasure
-                ? ((decimal?)value.Counter ?? 0m)
-                : 0m;
+            if (value == null) return;
 
             switch (SelectedTank)
             {
                 case TankType.Principal:
                     BalanceCurrentTank = tankInformation?.Tankbala ?? 0m;
-                    LastCounterLitersCurrentTank = value.LastRegister?.Reccolit ?? 0m;
+                    LastCounterLitersCurrentTank = value.LastRegister?.Reccolit ?? 0m; // solo referencial (NO usar para llenar CounterLiters)
                     LastCounterMachine = value.ContId != (byte)TankType.Movil
                         ? ((decimal?)value.Counter ?? 0m)
                         : (value.LastRegister?.Reccount ?? 0m);
@@ -262,6 +261,7 @@ namespace ControlDiesel.APP.ViewModels
 
             RecalculateAll();
         }
+
 
         partial void OnSelectedMachineTypeChanged(MachineType value)
         {
@@ -463,38 +463,39 @@ namespace ControlDiesel.APP.ViewModels
         {
             var liters = LoadLiters ?? 0m;
             var currentMeasure = CurrentMeasure ?? 0m;
-            var lastMachine = LastCounterMachine < 0 ? 0 : LastCounterMachine;
+            var last = LastCounterMachine < 0 ? 0m : LastCounterMachine;
 
             _programmaticUpdate = true;
 
-            // Si no hubo override manual, sugerimos siempre (aunque liters sea 0)
-            if (!_counterLitersManualOverride && LastCounterLitersCurrentTank >= 0)
-                CounterLiters = LastCounterLitersCurrentTank + liters;
-
+            // Ya no tocamos CounterLiters (manual). Sí podemos sugerir Litros en pipa si no hubo edición manual:
             if (!_tankLitersManualOverride && BalanceCurrentTank >= 0)
                 CurrentTankLiters = ClampMin(BalanceCurrentTank - liters, 0m);
 
             _programmaticUpdate = false;
 
-            // --- Rendimiento (independiente de HORAS/KM) ---
-            // diff = medida actual - última medida (no negativa)
-            var diff = currentMeasure - lastMachine;
-            if (diff < 0) diff = 0m;
+            // === RENDIMIENTO ===
+            // Si HORAS/KM y la lectura bajó (reset/ajuste), tomamos la lectura actual como delta.
+            var kind = GetMeasurementKind();
+            decimal usedMeasure;
 
-            if (liters > 0)
+            var diff = currentMeasure - last;
+            if (kind is MeasurementKind.Hours or MeasurementKind.Kilometers)
+                usedMeasure = diff >= 0 ? diff : currentMeasure;  // <-- fallback delta si bajó
+            else
+                usedMeasure = diff >= 0 ? diff : currentMeasure;
+
+            if (liters > 0m)
             {
-                // 4 decimales por UI, ajusta si necesitas más/menos
-                PerformancePerLiter = SafeDiv(diff, liters, decimals: 4);
-                HasErrorPerformancePerLiter = PerformancePerLiter <= 0;
+                PerformancePerLiter = SafeDiv(usedMeasure, liters, 4);
+                HasErrorPerformancePerLiter = PerformancePerLiter <= 0m;
             }
             else
             {
-                // Sin litros, no hay rendimiento calculable
-                // (si prefieres, puedes limpiar el valor)
-                // PerformancePerLiter = null;
+                PerformancePerLiter = 0m; // o null si prefieres
                 HasErrorPerformancePerLiter = false;
             }
         }
+
 
         // ----------------- Parciales que disparan recálculo -----------------
 
@@ -560,34 +561,27 @@ namespace ControlDiesel.APP.ViewModels
 
         public ICommand ClearCommand { get; }
 
-      
+
 
 
         private void ClearValues()
         {
-            // Deja los campos de captura en blanco
             LoadLiters = null;
-            CounterLiters = null;
+            CounterLiters = null;           // ⬅ manual
             CurrentTankLiters = null;
             CurrentMeasure = null;
             PerformancePerLiter = null;
 
-            // Limpia errores visuales
             HasErrorLiters = false;
             HasErrorCounterLiters = false;
             HasErrorCurrentTankLiters = false;
             HasErrorCurrentMeasure = false;
             HasErrorPerformancePerLiter = false;
 
-            // Reactiva el auto-cálculo (si usas los overrides)
-            _counterLitersManualOverride = false;
+            _counterLitersManualOverride = true;  // ⬅ se queda manual
             _tankLitersManualOverride = false;
-
-            // No llamo RecalculateAll aquí para que los campos queden vacíos;
-            // en cuanto teclees Litros o Medida actual, se recalculará solo.
-            // Si prefieres que limpie y también calcule con 0, descomenta:
-            // RecalculateAll();
         }
+
 
     }
 }

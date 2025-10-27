@@ -36,12 +36,16 @@ Partial Class MD_OperatorsData
         TB_OpLastName = New TextBox()
         TB_OperName = New TextBox()
         LB_Name = New Label()
+        Label2 = New Label()
+        txtNickN = New TextBox()
         GB_Operators.SuspendLayout()
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' GB_Operators
         ' 
+        GB_Operators.Controls.Add(txtNickN)
+        GB_Operators.Controls.Add(Label2)
         GB_Operators.Controls.Add(TB_ID)
         GB_Operators.Controls.Add(Label1)
         GB_Operators.Controls.Add(DGV_DisplayData)
@@ -54,7 +58,7 @@ Partial Class MD_OperatorsData
         GB_Operators.Controls.Add(LB_Name)
         GB_Operators.Location = New Point(12, 12)
         GB_Operators.Name = "GB_Operators"
-        GB_Operators.Size = New Size(714, 546)
+        GB_Operators.Size = New Size(659, 625)
         GB_Operators.TabIndex = 0
         GB_Operators.TabStop = False
         GB_Operators.Text = "Registro de Operadores"
@@ -85,13 +89,13 @@ Partial Class MD_OperatorsData
         DGV_DisplayData.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
         DGV_DisplayData.Columns.AddRange(New DataGridViewColumn() {CBI_Edit, CBI_Delete})
         DGV_DisplayData.Dock = DockStyle.Bottom
-        DGV_DisplayData.Location = New Point(3, 194)
+        DGV_DisplayData.Location = New Point(3, 273)
         DGV_DisplayData.MultiSelect = False
         DGV_DisplayData.Name = "DGV_DisplayData"
         DGV_DisplayData.ReadOnly = True
         DGV_DisplayData.RowTemplate.Height = 25
         DGV_DisplayData.ScrollBars = ScrollBars.Vertical
-        DGV_DisplayData.Size = New Size(708, 349)
+        DGV_DisplayData.Size = New Size(653, 349)
         DGV_DisplayData.TabIndex = 5
         ' 
         ' CBI_Edit
@@ -119,7 +123,7 @@ Partial Class MD_OperatorsData
         BT_Save.BackColor = SystemColors.ButtonFace
         BT_Save.Image = My.Resources.Resources.save_icon
         BT_Save.ImageAlign = ContentAlignment.MiddleLeft
-        BT_Save.Location = New Point(342, 159)
+        BT_Save.Location = New Point(342, 238)
         BT_Save.Name = "BT_Save"
         BT_Save.Size = New Size(94, 29)
         BT_Save.TabIndex = 4
@@ -175,9 +179,25 @@ Partial Class MD_OperatorsData
         LB_Name.TabIndex = 0
         LB_Name.Text = "Nombre"
         ' 
+        ' Label2
+        ' 
+        Label2.AutoSize = True
+        Label2.Location = New Point(24, 164)
+        Label2.Name = "Label2"
+        Label2.Size = New Size(63, 15)
+        Label2.TabIndex = 7
+        Label2.Text = "NickName"
+        ' 
+        ' txtNickN
+        ' 
+        txtNickN.Location = New Point(134, 156)
+        txtNickN.Name = "txtNickN"
+        txtNickN.Size = New Size(302, 23)
+        txtNickN.TabIndex = 8
+        ' 
         ' MD_OperatorsData
         ' 
-        AutoScaleDimensions = New SizeF(7F, 15F)
+        AutoScaleDimensions = New SizeF(7.0F, 15.0F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.ButtonHighlight
         ClientSize = New Size(1237, 649)
@@ -204,4 +224,6 @@ Partial Class MD_OperatorsData
     Friend WithEvents Label1 As Label
     Friend WithEvents CBI_Edit As DataGridViewImageColumn
     Friend WithEvents CBI_Delete As DataGridViewImageColumn
+    Friend WithEvents txtNickN As TextBox
+    Friend WithEvents Label2 As Label
 End Class

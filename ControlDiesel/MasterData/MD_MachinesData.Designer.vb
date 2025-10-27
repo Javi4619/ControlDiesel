@@ -24,6 +24,8 @@ Partial Class MD_MachinesData
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(MD_MachinesData))
         GB_Machines = New GroupBox()
+        Num_METAX = New NumericUpDown()
+        Label3 = New Label()
         NUD_CurrentContador = New NumericUpDown()
         Label2 = New Label()
         CB_CounterX = New CheckBox()
@@ -39,13 +41,18 @@ Partial Class MD_MachinesData
         LB_AP = New Label()
         TB_MachineName = New TextBox()
         LB_Name = New Label()
+        btnReport = New Button()
         GB_Machines.SuspendLayout()
+        CType(Num_METAX, ComponentModel.ISupportInitialize).BeginInit()
         CType(NUD_CurrentContador, ComponentModel.ISupportInitialize).BeginInit()
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' GB_Machines
         ' 
+        GB_Machines.Controls.Add(btnReport)
+        GB_Machines.Controls.Add(Num_METAX)
+        GB_Machines.Controls.Add(Label3)
         GB_Machines.Controls.Add(NUD_CurrentContador)
         GB_Machines.Controls.Add(Label2)
         GB_Machines.Controls.Add(CB_CounterX)
@@ -65,6 +72,25 @@ Partial Class MD_MachinesData
         GB_Machines.TabIndex = 1
         GB_Machines.TabStop = False
         GB_Machines.Text = "Registro de Operadores"
+        ' 
+        ' Num_METAX
+        ' 
+        Num_METAX.DecimalPlaces = 2
+        Num_METAX.Location = New Point(555, 22)
+        Num_METAX.Maximum = New Decimal(New Integer() {1661992959, 1808227885, 5, 0})
+        Num_METAX.Name = "Num_METAX"
+        Num_METAX.Size = New Size(302, 23)
+        Num_METAX.TabIndex = 12
+        Num_METAX.ThousandsSeparator = True
+        ' 
+        ' Label3
+        ' 
+        Label3.AutoSize = True
+        Label3.Location = New Point(515, 25)
+        Label3.Name = "Label3"
+        Label3.Size = New Size(34, 15)
+        Label3.TabIndex = 11
+        Label3.Text = "Meta"
         ' 
         ' NUD_CurrentContador
         ' 
@@ -213,9 +239,18 @@ Partial Class MD_MachinesData
         LB_Name.TabIndex = 0
         LB_Name.Text = "Nombre"
         ' 
+        ' btnReport
+        ' 
+        btnReport.Location = New Point(474, 219)
+        btnReport.Name = "btnReport"
+        btnReport.Size = New Size(75, 23)
+        btnReport.TabIndex = 13
+        btnReport.Text = "Reporte"
+        btnReport.UseVisualStyleBackColor = True
+        ' 
         ' MD_MachinesData
         ' 
-        AutoScaleDimensions = New SizeF(7F, 15F)
+        AutoScaleDimensions = New SizeF(7.0F, 15.0F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.ButtonHighlight
         ClientSize = New Size(1490, 654)
@@ -225,6 +260,7 @@ Partial Class MD_MachinesData
         WindowState = FormWindowState.Maximized
         GB_Machines.ResumeLayout(False)
         GB_Machines.PerformLayout()
+        CType(Num_METAX, ComponentModel.ISupportInitialize).EndInit()
         CType(NUD_CurrentContador, ComponentModel.ISupportInitialize).EndInit()
         CType(DGV_DisplayData, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
@@ -246,4 +282,7 @@ Partial Class MD_MachinesData
     Friend WithEvents CB_CounterX As CheckBox
     Friend WithEvents Label2 As Label
     Friend WithEvents NUD_CurrentContador As NumericUpDown
+    Friend WithEvents Label3 As Label
+    Friend WithEvents Num_METAX As NumericUpDown
+    Friend WithEvents btnReport As Button
 End Class
